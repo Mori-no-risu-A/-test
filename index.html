@@ -561,7 +561,9 @@
             padding: 8px 0;
         }
         .order-row .idx:hover { background: #e8f4fc; color: #147dbb; }
-        .order-row .idx:active { cursor: grabbing; }
+        .order-row .idx:active, .order-row.sort-held .idx { cursor: grabbing; background: #d5ecfc; color: #147dbb; }
+        .order-row.sort-held { z-index: 4; position: relative; }
+        .order-row.sort-source { transition: none; }
         /* 排序時 DOM 順序不變，跨過判定線後才讓其他列以 CSS 平滑移動。 */
         #orderRows { position: relative; }
         .order-row.sort-shifting {
@@ -572,7 +574,8 @@
         .order-row.sort-source {
             position: relative;
             z-index: 4;
-            opacity: .52;
+            opacity: 1;
+            background: #fff;
             pointer-events: none;
         }
 
@@ -2126,7 +2129,7 @@
                     if (i !== d.originalIndex)
                         row.style.transform = `translate3d(0, ${sortTargetFor(d, i)}px, 0)`;
                 });
-                d.rowElement.style.transform = `translate3d(0, ${sortDestinationTop(d) - d.sourceTop}px, 0)`;
+
             }
             orderArea.addEventListener('pointerdown', e => {
                 const grip = e.target.closest('.order-row .idx');
@@ -2165,14 +2168,16 @@
                 });
                 // 強制瀏覽器確認初始樣式，避免第一次位移沒有 transition。
                 if (rows.length) void rows[0].offsetHeight;
+                rowElement.classList.add('sort-held');
                 orderArea.setPointerCapture(e.pointerId);
             });
             function updateRowDrag(e) {
                 const d = rowDrag;
-                if (!d || e.pointerId !== d.pointerId) return;
+                if (!d || d.settling || e.pointerId !== d.pointerId) return;
                 if (!d.moved && Math.hypot(e.clientX - d.startX, e.clientY - d.startY) < 5) return;
                 if (!d.moved) {
                     d.moved = true;
+                    d.rowElement.classList.remove('sort-shifting');
                     d.rowElement.classList.add('sort-source');
                 }
                 const scroll = orderArea.closest('.order-scroll');
@@ -2186,7 +2191,8 @@
                 d.inside = e.clientX >= bounds.left - 18 && e.clientX <= bounds.right + 18 &&
                     e.clientY >= Math.max(bounds.top - 16, viewport.top - 16) &&
                     e.clientY <= Math.min(bounds.bottom + 16, viewport.bottom + 16);
-                d.rowElement.style.opacity = d.inside ? '.52' : '.30';
+                d.rowElement.style.opacity = d.inside ? '1' : '.55';
+                d.rowElement.style.transform = `translate3d(0, ${d.pointerY - d.startLocalY}px, 0)`;
                 // 單行採中心線；多行採靠近來源一側的固定 30px 判定線。
                 let insertion = 0;
                 d.thresholds.forEach((threshold, i) => {
@@ -2202,71 +2208,43 @@
             function endRowDrag(e) {
                 const d = rowDrag;
                 if (!d || e.pointerId !== d.pointerId) return;
-                rowDrag = null;
-                const cancelled = e.type === 'pointercancel' || !d.inside || d.category !== state.active;
-                if (cancelled && d.moved) {
-                    // 取消排序時從「放開當下的滑鼠 Y 座標」快速滑回原列，
-                    // 而不是先清除 transform 造成瞬移。保留起始抓取點的相對位置。
-                    const bounds = orderArea.getBoundingClientRect();
-                    const releaseLocalY = e.clientY - bounds.top;
-                    const releaseOffsetY = releaseLocalY - d.startLocalY;
-                    const source = d.rowElement;
-                    // 先取消原本較慢的 450ms 排序過渡，改用較短的回彈。
-                    d.rows.forEach(el => {
-                        el.classList.remove('sort-shifting');
-                        el.style.transition = 'transform 210ms cubic-bezier(.22,1,.36,1), opacity 210ms ease-out';
-                    });
-                    // 直接將被拖曳的實體列定位在放開時的 Y 軸位置，
-                    // 強制確認該起點後才啟動返回動畫，避免同一影格內被合併成瞬移。
-                    source.style.transition = 'none';
-                    source.style.transform = `translate3d(0, ${releaseOffsetY}px, 0)`;
-                    source.style.opacity = d.inside ? '.52' : '.30';
-                    void source.offsetHeight;
-                    source.style.transition = 'transform 230ms cubic-bezier(.22,1,.36,1), opacity 230ms ease-out';
-                    source.style.transform = 'translate3d(0, 0px, 0)';
-                    source.style.opacity = '1';
-                    // 其他讓位的列也同步以短動畫回到各自的原始位置。
-                    d.rows.forEach(el => {
-                        if (el !== source) el.style.transform = 'translate3d(0, 0px, 0)';
-                    });
-                    const cleanup = () => d.rows.forEach(el => {
-                        el.classList.remove('sort-shifting', 'sort-source');
-                        el.style.transition = '';
-                        el.style.transform = '';
-                        el.style.opacity = '';
-                    });
-                    let finished = false;
-                    const finish = () => {
-                        if (finished) return;
-                        finished = true;
-                        source.removeEventListener('transitionend', onReturnEnd);
-                        cleanup();
-                    };
-                    const onReturnEnd = event => {
-                        if (event.target === source && event.propertyName === 'transform') finish();
-                    };
-                    source.addEventListener('transitionend', onReturnEnd);
-                    setTimeout(finish, 320); // 未觸發 transitionend 的瀏覽器亦能復原
-                    return;
-                }
-                d.rows.forEach(el => {
-                    el.classList.remove('sort-shifting', 'sort-source');
+                if (d.settling) return;
+                if (e.type === 'pointerup' && d.moved) updateRowDrag(e);
+                const cancelled = e.type !== 'pointerup' || !d.inside || d.category !== state.active;
+                const cleanup = () => d.rows.forEach(el => {
+                    el.classList.remove('sort-shifting', 'sort-source', 'sort-held');
+                    el.style.transition = '';
                     el.style.transform = '';
                     el.style.opacity = '';
                 });
-                if (e.type === 'pointercancel' || !d.moved || !d.inside || d.category !== state.active ||
-                    d.insertion === d.originalIndex) return;
-                const before = snapshot();
-                const dataRows = state.categories[d.category].rows;
-                const sourceIndex = dataRows.findIndex(r => r.id === d.id);
-                if (sourceIndex < 0) return;
-                const [moved] = dataRows.splice(sourceIndex, 1);
-                dataRows.splice(d.insertion, 0, moved);
-                pushHistory(before);
-                renderRows();
+                if (!d.moved) { cleanup(); rowDrag = null; return; }
+                d.settling = true;
+                const source = d.rowElement;
+                const destination = cancelled ? 0 : sortDestinationTop(d) - d.sourceTop;
+                d.rows.forEach(el => {
+                    el.style.transition = 'transform 210ms cubic-bezier(.22,1,.36,1), opacity 210ms ease-out';
+                    if (cancelled && el !== source) el.style.transform = 'translate3d(0, 0px, 0)';
+                });
+                void source.offsetHeight;
+                source.style.transform = `translate3d(0, ${destination}px, 0)`;
+                source.style.opacity = '1';
+                setTimeout(() => {
+                    cleanup();
+                    rowDrag = null;
+                    if (cancelled || d.category !== state.active || !source.isConnected || d.insertion === d.originalIndex) return;
+                    const before = snapshot();
+                    const dataRows = state.categories[d.category].rows;
+                    const sourceIndex = dataRows.findIndex(r => r.id === d.id);
+                    if (sourceIndex < 0) return;
+                    const [moved] = dataRows.splice(sourceIndex, 1);
+                    dataRows.splice(d.insertion, 0, moved);
+                    pushHistory(before);
+                    renderRows();
+                }, 230);
             }
             orderArea.addEventListener('pointerup', endRowDrag);
             orderArea.addEventListener('pointercancel', endRowDrag);
+            orderArea.addEventListener('lostpointercapture', endRowDrag);
             const editBefore = new WeakMap();
             // 個人收款：所有總額皆由各人的目前狀態重新計算，避免反覆切換造成重複加減。
             $('#personalGroups').addEventListener('click', e => {
