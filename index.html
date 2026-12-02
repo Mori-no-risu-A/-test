@@ -1340,6 +1340,20 @@
             margin: 0;
         }
     
+        /* 個人金額：應收、實收隱藏原生增減箭頭，保留數字輸入。 */
+        .personal-entry input[data-personal-field="due"],
+        .personal-entry input[data-personal-field="received"] {
+            appearance: textfield;
+            -moz-appearance: textfield;
+        }
+        .personal-entry input[data-personal-field="due"]::-webkit-inner-spin-button,
+        .personal-entry input[data-personal-field="due"]::-webkit-outer-spin-button,
+        .personal-entry input[data-personal-field="received"]::-webkit-inner-spin-button,
+        .personal-entry input[data-personal-field="received"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
         .quick-add { display:flex; align-items:center; gap:6px; padding:9px; border-top:1px solid #d9e9f3; background:#f7fafc; }
         .quick-add .field { min-width:0; }
         .quick-add .field::placeholder { color:#98a2b3; opacity:1; }
