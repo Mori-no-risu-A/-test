@@ -279,10 +279,10 @@
 
         .token.disabled {
             background: #edf0f3;
-            color: #9ba4ae;
+            color: #697586;
             border-color: #e0e4e9;
             cursor: default;
-            text-decoration: line-through;
+            text-decoration: none;
         }
 
         .token.dragged {
@@ -1046,6 +1046,21 @@
                 background: transparent;
                 cursor: pointer;
             }
+            /* 選取來源時，數量箭頭穿透點擊至數量容器；價格原生箭頭暫時隱藏。 */
+            .order-row .number-wrap.mobile-fill-ready .spin {
+                pointer-events: none;
+                opacity: .35;
+            }
+            .order-row input[data-field="price"].mobile-fill-ready {
+                appearance: textfield;
+                -moz-appearance: textfield;
+            }
+            .order-row input[data-field="price"].mobile-fill-ready::-webkit-inner-spin-button,
+            .order-row input[data-field="price"].mobile-fill-ready::-webkit-outer-spin-button {
+                -webkit-appearance: none;
+                margin: 0;
+                pointer-events: none;
+            }
             #addRow.mobile-fill-ready { border-style: dashed; }
             #addRow.mobile-fill-ready .plus { color: #1680c3; border-color: #1680c3; }
             .order-row .field.mobile-fill-ready:focus { background: #e8f5ff; }
@@ -1058,18 +1073,7 @@
             font-size: 0;
             line-height: 0;
         }
-        .add-drop .plus::before,
-        .add-drop .plus::after {
-            content: "";
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            background: currentColor;
-            border-radius: 1px;
-            transform: translate(-50%, -50%);
-        }
-        .add-drop .plus::before { width: 48%; height: 1.5px; }
-        .add-drop .plus::after { width: 1.5px; height: 48%; }
+        .add-drop .plus svg { display:block; width:16px; height:16px; flex:none; pointer-events:none; }
 
         /* 欄位標題固定在訂單清單的捲動區頂端（雙欄、單欄皆適用）。 */
         .order-column-header {
@@ -1360,6 +1364,41 @@
         .tokens-wrap {
             scrollbar-gutter: stable;
         }
+    
+        /* 價格欄位不需要逐一增減：所有裝置隱藏原生箭頭，保留數字輸入。 */
+        .order-row input[data-field="price"],
+        .order-row input[data-field="subtotal"] {
+            appearance: textfield;
+            -moz-appearance: textfield;
+        }
+        .order-row input[data-field="price"]::-webkit-inner-spin-button,
+        .order-row input[data-field="price"]::-webkit-outer-spin-button,
+        .order-row input[data-field="subtotal"]::-webkit-inner-spin-button,
+        .order-row input[data-field="subtotal"]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+    
+        .quick-add { display:flex; align-items:center; gap:6px; padding:9px; border-top:1px solid #d9e9f3; background:#f7fafc; }
+        .quick-add .field { min-width:0; }
+        .quick-add .dept-box { position:relative; flex:0 0 115px; display:flex; }
+        .dept-box input { padding-right:25px; }
+        .dept-box .dept-arrow { position:absolute; right:2px; top:2px; bottom:2px; border:0; background:transparent; color:#486079; }
+        .dept-options { position:absolute; bottom:100%; left:0; width:150px; max-height:160px; overflow:auto; background:white; border:1px solid #cad6e2; border-radius:6px; z-index:20; }
+        .dept-options button { display:block; width:100%; text-align:left; background:white; border:0; padding:7px; }
+        .dept-options button:hover { background:#e8f5ff; }
+        .quick-add .name-box { flex:0 1 100px; min-width:0; }
+        .name-box .dept-arrow[hidden] { display:none; }
+        .name-box input { padding-right:8px; }
+        .name-box.has-members input { padding-right:25px; }
+        .quick-items { flex:1; }
+        .quick-plus { flex:none; border:1px solid #1680c3; color:#1680c3; background:white; border-radius:50%; width:31px; height:31px; padding:0; position:relative; font-size:0; line-height:0; }
+        .quick-plus { display:grid; place-items:center; }
+        .quick-plus svg { display:block; width:16px; height:16px; pointer-events:none; }
+
+        .source-warning { background:#fff9ec; color:#946319; }
+        .source-warning .small-btn { margin-left:8px; }
+        @media(max-width:580px) { .quick-add { flex-wrap:wrap; } .quick-items { flex:1 0 100%; } .quick-add .name-box { flex:1; } }
     </style>
 </head>
 
@@ -1381,6 +1420,7 @@
             <button class="btn" id="redoBtn" title="Ctrl+Y">
                 ↷ 重做
             </button>
+            <button class="btn" id="addOrdersBtn" type="button">＋ 批次加單</button>
             <button class="btn" id="exportBtn">
                 複製到剪貼簿
             </button>
@@ -1410,6 +1450,7 @@
                     <textarea autocomplete="off" class="raw-input" id="rawText"
                         placeholder="請貼上 LINE 群組的接龍文字…"></textarea>
                     <div class="raw-actions">
+                        <button class="btn" id="cancelEditSource" type="button" hidden>取消</button>
                         <button class="btn btn-primary" id="parseBtn">
                             確認
                         </button>
@@ -1425,8 +1466,8 @@
                             <button class="small-btn" id="clearSelection">
                                 取消全部選取
                             </button>
-                            <button class="small-btn" id="restoreAll" title="將所有灰色來源恢復為一般狀態">
-                                全部解除 Disabled
+                            <button class="small-btn" id="disableSelected" title="將選取的物件標記為已處理" disabled>
+                                設為 Disabled
                             </button>
                             <button class="small-btn" id="editSource">
                                 重新貼上／編輯
@@ -1434,7 +1475,14 @@
                         </div>
                     </div>
                     <div class="tokens-wrap" id="tokensWrap">
-                        <div id="peopleList">
+                        <div id="peopleList"></div>
+                        <div id="quickAddArea">
+                            <form class="quick-add" id="quickAddForm">
+                                <button class="quick-plus" type="submit" title="確認加單" aria-label="確認加單"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8H15 M8 1V15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" shape-rendering="crispEdges"/></svg></button>
+                                <div class="dept-box"><input class="field" id="quickDept" placeholder="科別" aria-label="科別" autocomplete="off" required><button type="button" class="dept-arrow" id="deptArrow" aria-label="選擇科別" aria-expanded="false">▼</button><div class="dept-options" id="deptOptions" hidden></div></div>
+                                <div class="dept-box name-box" id="nameBox"><input class="field" id="quickName" placeholder="姓名" aria-label="姓名" autocomplete="off" required><button type="button" class="dept-arrow" id="nameArrow" aria-label="選擇姓名" aria-expanded="false" hidden>▼</button><div class="dept-options" id="nameOptions" hidden></div></div>
+                                <input class="field quick-items" id="quickItems" placeholder="品項及金額" aria-label="品項及金額" required>
+                            </form>
                         </div>
                     </div>
                     <div class="source-footer">
@@ -1490,9 +1538,7 @@
                             <div id="orderRows">
                             </div>
                             <button aria-label="新增品項" class="add-drop" data-drop="add" id="addRow">
-                                <span class="plus">
-                                    ＋
-                                </span>
+                                <span class="plus"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8H15 M8 1V15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" shape-rendering="crispEdges"/></svg></span>
                             </button>
                         </div>
                     </div>
@@ -1516,7 +1562,7 @@
                     </div>
                     <div class="grand shared-grand shared-totals" aria-label="金額統計">
                         <div class="total-line">
-                            <span>便當 ＋ 飲料　合計應收</span>
+                            <span id="grandTotalLabel">便當 ＋ 飲料　合計應收</span>
                             <span class="money" id="grandTotal">$0</span>
                         </div>
                         <div class="total-line" id="personalFooterTotal" hidden>
@@ -1533,11 +1579,11 @@
             <div class="help-dialog-title"><h2 id="helpTitle">使用說明</h2><button class="btn" id="helpClose" type="button">關閉</button></div>
             <div class="help-content">
                 <h3>文字內容與拖曳</h3>
-                <p>貼上 LINE 接龍文字並按「確認」。點擊區塊切換選取；Ctrl＋點擊切換 Disabled；空白處拖拉可框選（可累積）；從已選取區塊拖曳可整批搬運。Ctrl＋框選不提供。</p>
+                <p>貼上 LINE 接龍文字並按「確認」。點擊區塊切換選取；「設為 Disabled」可將已選取區塊標記為已處理，不改變訂單統計；Ctrl＋點擊切換 Disabled；空白處拖拉可框選（可累積）；從已選取區塊拖曳可整批搬運。Ctrl＋框選不提供。</p>
                 <h3>便當／飲料</h3>
                 <p>拖曳左側品項至右側欄位。小計可手動修改，右鍵小計可恢復自動計算；價格空白視為 0。電話依便當、飲料分別儲存。</p>
                 <h3>個人金額</h3>
-                <p>依科別分組；每人預設取接龍最後一個數字作為應收。按「已收」後鎖定應收與實收；實收不足時不可確認。需要找零時按「已找零」，個人實收會扣除已返還找零。</p>
+                <p>依科別分組；每人預設取接龍最後一個數字作為應收；個人金額頁的合計應收為所有個人應收的加總（含手動修正），不受便當及飲料品項統計影響。按「已收」後鎖定應收與實收；實收不足時不可確認。需要找零時按「已找零」，個人實收會扣除已返還找零。</p>
                 <h3>備份與跨裝置傳送</h3>
                 <p>重新整理或重開頁面會清空資料。需要保存時按「複製到剪貼簿」，將 JSON 文字另行保存，將複文字傳送至其他裝置，可使用「從剪貼簿貼上」還原頁面資料。</p>
             </div>
@@ -1554,6 +1600,14 @@
             </div>
         </section>
     </div>
+    <div id="addOrdersOverlay" class="paste-overlay" hidden>
+        <section class="paste-dialog" role="dialog" aria-modal="true" aria-labelledby="addOrdersTitle">
+            <h2 id="addOrdersTitle">新增接龍訂單</h2><p>僅貼上本次新增的接龍文字，原有資料及處理狀態會保留。</p>
+            <textarea id="addOrdersText" placeholder="在此貼上新增的接龍文字…"></textarea>
+            <div class="paste-actions"><button class="btn" id="addOrdersCancel">取消</button><button class="btn btn-primary" id="addOrdersConfirm">確認加入</button></div>
+        </section>
+    </div>
+    <div id="fixOverlay" class="paste-overlay" hidden><section class="paste-dialog" role="dialog" aria-modal="true" aria-labelledby="fixTitle"><h2 id="fixTitle">修正接龍文字</h2><p>請補上冒號，確認姓名與品項的分界。</p><textarea id="fixText"></textarea><div class="paste-actions"><button class="btn" id="fixCancel">取消</button><button class="btn btn-primary" id="fixConfirm">確認修正</button></div></section></div>
     <div aria-live="polite" class="notice-stack" id="notices">
     </div>
     <script>
@@ -1659,20 +1713,28 @@
                     if (mark >= 0) {
                         header = rest.slice(0, mark + 1).trim();
                         menu = rest.slice(mark + 1).trim();
+
                     }
                     else {
-                        const m = rest.match(/^((?:[（(][^）)]+[）)])?\s*[^\s+＝=]+?)\s+(.+)$/u);
-                        if (m) {
-                            header = m[1];
-                            menu = m[2];
+                        header = rest;
+                    }
+                    let issue = mark < 0 ? "缺少冒號，請確認姓名與品項分界" : "";
+                    if (mark >= 0) {
+                        let depth = 0, missingLeft = false;
+                        for (const ch of header) {
+                            if (ch === '(' || ch === '（') depth++;
+                            else if (ch === ')' || ch === '）') {
+                                if (depth === 0) missingLeft = true;
+                                else depth--;
+                            }
                         }
-                        else {
-                            header = '';
-                            menu = rest;
+                        if (missingLeft || depth > 0) {
+                            issue = missingLeft && depth > 0 ? '科別括號不完整，請修正' : missingLeft ? '缺少左括號，請修正科別格式' : '缺少右括號，請修正科別格式';
                         }
                     }
+                    if (issue) menu = '';
                     const pid = 'p' + people.length;
-                    people.push({ id: pid, header: prefix + header, raw: menu });
+                    people.push({ id: pid, header: prefix + header, raw: menu, sourceLine: line, issue });
                     splitMenu(menu).forEach((word, j) => tokens.push({ id: pid + 't' + j, pid, text: word, status: 'normal', selOrder: 0, order: tokens.length }));
                 }
                 return { people, tokens };
@@ -1732,7 +1794,7 @@
                     const parts = splitMenu(p.raw);
                     const numeric = parts.filter(part => /^\d+(?:\.\d+)?$/.test(part));
                     const amount = numeric.length ? numeric[numeric.length - 1] : '';
-                    return { id: p.id, department, name, amount, received: '', paid: false, changeReturned: false };
+                    return { id: p.id, department, name: p.issue ? "待修正" : name, amount, received: '', paid: false, changeReturned: false };
                 });
             }
 
@@ -1871,11 +1933,14 @@
             }
             function updateSourceStats() {
                 $('#selectionInfo').textContent = '已選取 ' + selected().length + ' 項';
-                $('#sourceInfo').textContent = state.parsed ? state.people.length + ' 人 · ' + state.tokens.length + ' 個區塊' : '';
+                $('#disableSelected').disabled = !selected().length;
+                $('#sourceInfo').textContent = state.parsed ? state.people.length + ' 人 · ' + state.tokens.length + ' 個區塊' + (state.people.some(p=>p.issue) ? ' · '+state.people.filter(p=>p.issue).length+' 筆待修正' : '') : '';
                 $('#tokenSummary').textContent = state.tokens.filter(t => t.status === 'disabled').length + ' / ' + state.tokens.length + ' 個區塊已處理';
             }
             function renderSource() {
+                $('#addOrdersBtn').disabled = !state.parsed;
                 $('#inputView').hidden = state.parsed;
+                $('#cancelEditSource').hidden = state.parsed || !state.people.length;
                 $('#tokensView').hidden = !state.parsed;
                 $('#rawText').value = state.raw;
                 if (!state.parsed) {
@@ -1892,6 +1957,13 @@
                     heading.className = 'person-head';
                     heading.textContent = p.header || '(無法辨識姓名)：';
                     div.append(heading);
+                    if (p.issue) {
+                        div.classList.add('source-warning');
+                        heading.textContent = p.sourceLine;
+                        const warning = document.createElement('span'); warning.textContent = p.issue;
+                        const fix = document.createElement('button'); fix.type='button'; fix.className='small-btn'; fix.dataset.fixPerson=p.id; fix.textContent='修正';
+                        fix.onclick=()=>openFix(p.id); div.append(warning,fix); list.append(div); continue;
+                    }
                     const ts = document.createElement('span');
                     ts.className = 'token-list';
                     for (const token of state.tokens.filter(t => t.pid === p.id)) {
@@ -1920,7 +1992,12 @@
             }
             function updateMiniStats() {
                 // 數量和金額在各自分頁已顯示，頁首不再重複列出。
-                $('#grandTotal').textContent = '$' + money(catTotal('meal') + catTotal('drink'));
+                // 個人金額頁：以文字解析出的個人應收加總（含手動修正）；其他頁維持品項統計。
+                const total = state.active === 'personal'
+                    ? (state.personal || []).reduce((sum, person) => sum + personalAmount(person.amount), 0)
+                    : catTotal('meal') + catTotal('drink');
+                $('#grandTotalLabel').textContent = state.active === 'personal' ? '合計應收(文字內容)' : '便當 ＋ 飲料　合計應收';
+                $('#grandTotal').textContent = '$' + money(total);
             }
             function refreshTotals() {
                 const cat = catTotal(state.active);
@@ -2002,6 +2079,117 @@
                     renderSource();
                 }
             }
+            function appendOrders(text) {
+                if (!state.parsed) { notify('請先確認原始接龍文字', 'error'); return false; }
+                const incoming = text.replace(/\r\n?/g, '\n').trim();
+                const result = parseText(incoming);
+                if (result.error) { notify(result.error, 'error'); return false; }
+                const existing = new Set(state.raw.split(/\r?\n/).map(l => l.trim()).filter(Boolean));
+                if (incoming.split('\n').some(l => existing.has(l.trim())) && !confirm('部分接龍文字已存在，仍要加入嗎？')) return false;
+                const before = snapshot();
+                const used = new Set(state.people.map(p => p.id));
+                const ids = new Map();
+                let n = state.people.length;
+                for (const p of result.people) {
+                    while (used.has('p' + n)) n++;
+                    const id = 'p' + n++;
+                    used.add(id); ids.set(p.id, id); p.id = id;
+                }
+                const start = state.tokens.reduce((m,t) => Math.max(m, Number(t.order)||0), -1) + 1;
+                result.tokens.forEach((t,i) => { const old = t.pid; t.pid = ids.get(old); t.id = t.pid + t.id.slice(old.length); t.order = start + i; });
+                state.raw = state.raw.replace(/[\r\n]+$/, '') + '\n' + incoming;
+                state.people.push(...result.people);
+                state.tokens.push(...result.tokens);
+                state.personal.push(...buildPersonalRows(result.people));
+                pushHistory(before); renderAll();
+                $('#tokensWrap').scrollTop = $('#tokensWrap').scrollHeight;
+                notify('已新增 ' + result.people.length + ' 筆接龍');
+                return true;
+            }
+            let fixingId = null;
+            function openFix(id) {
+                const p=state.people.find(p=>p.id===id); if(!p?.issue) return;
+                fixingId=id; $('#fixText').value=p.sourceLine; $('#fixOverlay').hidden=false; $('#fixText').focus();
+            }
+            function closeFix(){ fixingId=null; $('#fixOverlay').hidden=true; }
+            $('#fixCancel').onclick=closeFix;
+            $('#fixOverlay').onclick=e=>{if(e.target===$('#fixOverlay')) closeFix();};
+            document.addEventListener('keydown',e=>{if(e.key==='Escape') closeFix();});
+            $('#fixConfirm').onclick=()=>{
+                const idx=state.people.findIndex(p=>p.id===fixingId); if(idx<0) return closeFix();
+                const result=parseText($('#fixText').value);
+                if(result.error || result.people.length!==1 || result.people[0].issue || !result.people[0].raw){notify(result.people?.[0]?.issue || '請輸入一筆含冒號及品項的接龍文字','error');return;}
+                const lines=state.raw.split(/\r?\n/); const positions=lines.map((l,i)=>l.trim()?i:-1).filter(i=>i>=0);
+                if(lines[positions[idx]]?.trim()!==state.people[idx].sourceLine){notify('無法定位原始文字，請使用重新貼上／編輯','error');return;}
+                const before=snapshot(), id=fixingId, p=result.people[0]; p.id=id;
+                lines[positions[idx]]=p.sourceLine; state.raw=lines.join('\n'); state.people[idx]=p;
+                const start=state.tokens.reduce((m,t)=>Math.max(m,Number(t.order)||0),-1)+1;
+                state.tokens=state.tokens.filter(t=>t.pid!==id);
+                result.tokens.forEach((t,i)=>{t.pid=id;t.id=id+'t'+i;t.order=start+i;}); state.tokens.push(...result.tokens);
+                const row=buildPersonalRows([p])[0], ri=state.personal.findIndex(r=>r.id===id);
+                if(ri>=0) state.personal[ri]={...state.personal[ri],department:row.department,name:row.name,amount:row.amount}; else state.personal.push(row);
+                pushHistory(before);closeFix();renderAll();notify('已修正單筆接龍');
+            };
+            function openAddOrders() { if (!state.parsed) return; $('#addOrdersText').value = ''; $('#addOrdersOverlay').hidden = false; $('#addOrdersText').focus(); }
+            function closeAddOrders() { $('#addOrdersOverlay').hidden = true; }
+            $('#addOrdersBtn').onclick = openAddOrders;
+            $('#addOrdersCancel').onclick = closeAddOrders;
+            $('#addOrdersConfirm').onclick = () => { if (appendOrders($('#addOrdersText').value)) closeAddOrders(); };
+            $('#addOrdersOverlay').onclick = e => { if (e.target === $('#addOrdersOverlay')) closeAddOrders(); };
+            const memberRoster = {
+                '兵役科': ['景翔','恩豪','介瑤','永輝','慧珍','黃幼','國慶','秀年','銀玲','瑞興'],
+                '戶政科': ['俊男','瑞君','芳音','資萍','家誠','詩思','曉梅'],
+                '處長室': ['淑雪'],
+                '副處長室': ['世益','鎵伊','秘書'],
+                '自治科': ['茹媜','怡君','佳修','宗育','怡琄','盈瑄'],
+                '宗教科': ['俐君','端容','貞榕','明緯','楓雅','昭凱']
+            };
+            function currentMembers() {
+                const d = $('#quickDept').value.trim().normalize('NFKC').replace(/\s+/g,'');
+                return Object.hasOwn(memberRoster,d) ? memberRoster[d] : [];
+            }
+            function closeNames() { $('#nameOptions').hidden=true; $('#nameArrow').setAttribute('aria-expanded','false'); }
+            function updateNames() {
+                closeNames();
+                const members=currentMembers();
+                $('#nameArrow').hidden=!members.length;
+                $('#nameBox').classList.toggle('has-members',!!members.length);
+            }
+            $('#quickDept').addEventListener('input', updateNames);
+            $('#nameArrow').onclick = () => {
+                const box=$('#nameOptions');
+                if (!box.hidden) { closeNames(); return; }
+                closeDept(); box.replaceChildren();
+                for (const name of currentMembers()) {
+                    const b=document.createElement('button'); b.type='button'; b.textContent=name;
+                    b.onclick=()=>{ $('#quickName').value=name; closeNames(); $('#quickItems').focus(); }; box.append(b);
+                }
+                if (box.childElementCount) { box.hidden=false; $('#nameArrow').setAttribute('aria-expanded','true'); }
+            };
+            document.addEventListener('keydown', e => { if(e.key === 'Escape') { closeAddOrders(); closeDept(); closeNames(); } });
+            function closeDept() { $('#deptOptions').hidden = true; $('#deptArrow').setAttribute('aria-expanded','false'); }
+            $('#deptArrow').onclick = () => {
+                const box = $('#deptOptions');
+                if (!box.hidden) { closeDept(); return; }
+                closeNames(); box.replaceChildren();
+                const departments = new Set(['宗教科','自治科','戶政科','兵役科','處長室','副處長室', ...state.personal.map(p=>p.department).filter(d=>d && !['未分類','自政科','宗教'].includes(d.trim()))]);
+                for (const d of departments) {
+                    const b = document.createElement('button'); b.type='button'; b.textContent=d;
+                    b.onclick=()=>{ $('#quickDept').value=d; closeDept(); updateNames(); $('#quickName').focus(); }; box.append(b);
+                }
+                box.hidden=false; $('#deptArrow').setAttribute('aria-expanded','true');
+            };
+            document.addEventListener('click', e => { if (!e.target.closest('#nameBox')) closeNames(); if (!e.target.closest('.dept-box:not(.name-box)')) closeDept(); });
+            updateNames();
+            $('#quickAddForm').onsubmit = e => {
+                e.preventDefault();
+                const d=$('#quickDept').value.trim(), name=$('#quickName').value.trim(), items=$('#quickItems').value.trim();
+                if (!d || !name || !items || /[()（）:：\r\n]/.test(d) || /[:：\r\n]/.test(name)) { notify('請填寫有效的科別、姓名及品項', 'error'); return; }
+                const n = Math.max(state.people.length, ...state.people.map(p=>Number(p.header.match(/^\s*(\d+)/)?.[1])||0)) + 1;
+                const match = items.match(/(\d+(?:\.\d+)?(?:\s*[+＋]\s*\d+(?:\.\d+)?)+)\s*[=＝]\s*(\d+(?:\.\d+)?)\s*$/);
+                if (match && Math.abs(match[1].split(/[+＋]/).reduce((a,b)=>a+Number(b),0)-Number(match[2]))>1e-8 && !confirm('品項金額加總與填寫的合計不符，仍要保留原文加入嗎？')) return;
+                if (appendOrders(`${n}.(${d})${name}:${items}`)) { $('#quickName').value=''; $('#quickItems').value=''; closeDept(); closeNames(); }
+            };
             $('#parseBtn').onclick = () => {
                 const raw = $('#rawText').value;
                 const result = parseText(raw);
@@ -2023,6 +2211,11 @@
                 state.parsed = false;
                 renderSource();
             };
+            $('#cancelEditSource').onclick = () => {
+                if (state.parsed || !state.people.length) return;
+                state.parsed = true;
+                renderSource();
+            };
             $('#clearSelection').onclick = () => {
                 state.tokens.forEach(t => {
                     if (t.status === 'selected')
@@ -2030,11 +2223,12 @@
                 });
                 renderSource();
             };
-            $('#restoreAll').onclick = () => {
+            $('#disableSelected').onclick = () => {
+                if (!selected().length) return;
                 const before = snapshot();
-                state.tokens.forEach(t => {
-                    if (t.status === 'disabled')
-                        t.status = 'normal';
+                selected().forEach(t => {
+                    t.status = 'disabled';
+                    t.selOrder = 0;
                 });
                 pushHistory(before);
                 renderSource();
@@ -2078,6 +2272,7 @@
                 }
                 const spin = e.target.closest('[data-spin]');
                 if (spin) {
+                    if (isSingleColumn() && selected().length) return;
                     const r = getRow(spin.dataset.id);
                     if (!r)
                         return;
@@ -2506,7 +2701,7 @@
                 syncTokenClasses();
             }
             wrap.addEventListener('pointerdown', e => {
-                if (e.button !== 0 || !state.parsed)
+                if (e.target.closest('#quickAddArea, [data-fix-person]') || e.button !== 0 || !state.parsed)
                     return;
                 const tokenEl = e.target.closest('[data-token]');
                 const token = tokenEl ? getTokenById(tokenEl.dataset.token) : null;
@@ -2703,7 +2898,7 @@
             }
             function mobileFillTarget(e) {
                 if (!isSingleColumn() || !selected().length) return null;
-                if (e.target.closest('[data-spin], [data-remove]')) return null;
+                if (e.target.closest('[data-remove]')) return null;
                 const target = e.target.closest('[data-drop]');
                 if (!target || !['name', 'price', 'qty', 'add'].includes(target.dataset.drop)) return null;
                 return target.dataset.drop === 'qty' ? (target.closest('.number-wrap') || target) : target;
