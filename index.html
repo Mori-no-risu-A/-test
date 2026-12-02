@@ -1381,6 +1381,7 @@
     
         .quick-add { display:flex; align-items:center; gap:6px; padding:9px; border-top:1px solid #d9e9f3; background:#f7fafc; }
         .quick-add .field { min-width:0; }
+        .quick-add .field::placeholder { color:#98a2b3; opacity:1; }
         .quick-add .dept-box { position:relative; flex:0 0 115px; display:flex; }
         .dept-box input { padding-right:25px; }
         .dept-box .dept-arrow { position:absolute; right:2px; top:2px; bottom:2px; border:0; background:transparent; color:#486079; }
@@ -1553,7 +1554,7 @@
                 <div class="order-fixed-footer" id="orderFixedFooter">
                     <div class="order-footer" id="standardFooterDetails">
                         <label class="field-pair">TEL:
-                            <input autocomplete="off" class="field" id="phone" placeholder="店家電話" type="tel" />
+                            <input autocomplete="off" class="field" id="phone" type="tel" />
                         </label>
                         <div class="category-stats" aria-label="目前分頁統計">
                             <span class="category-stat">數量：<strong id="categoryQty">0</strong></span>
@@ -2135,7 +2136,21 @@
             $('#addOrdersBtn').onclick = openAddOrders;
             $('#addOrdersCancel').onclick = closeAddOrders;
             $('#addOrdersConfirm').onclick = () => { if (appendOrders($('#addOrdersText').value)) closeAddOrders(); };
-            $('#addOrdersOverlay').onclick = e => { if (e.target === $('#addOrdersOverlay')) closeAddOrders(); };
+            // 只有按下及放開都在遮罩上，才關閉批次加單視窗。
+            const addOrdersOverlay = $('#addOrdersOverlay');
+            let addOrdersBackdropPress = false;
+            addOrdersOverlay.addEventListener('pointerdown', e => {
+                addOrdersBackdropPress = e.target === addOrdersOverlay && e.button === 0;
+            });
+            addOrdersOverlay.addEventListener('pointercancel', () => { addOrdersBackdropPress = false; });
+            addOrdersOverlay.addEventListener('pointerup', e => {
+                if (e.target !== addOrdersOverlay) addOrdersBackdropPress = false;
+            });
+            addOrdersOverlay.addEventListener('click', e => {
+                const close = addOrdersBackdropPress && e.target === addOrdersOverlay;
+                addOrdersBackdropPress = false;
+                if (close) closeAddOrders();
+            });
             const memberRoster = {
                 '兵役科': ['景翔','恩豪','介瑤','永輝','慧珍','黃幼','國慶','秀年','銀玲','瑞興'],
                 '戶政科': ['俊男','瑞君','芳音','資萍','家誠','詩思','曉梅'],
