@@ -2862,7 +2862,7 @@
                     if (endTarget)
                         commitDrop(endTarget, p.dragTokens);
                     else if (!releasedOnTab && !document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-field="subtotal"]'))
-                        notify('未放在有效欄位，來源物件保持原狀', 'error');
+                        notify('未放在有效欄位', 'error');
                 }
                 else if (p.mode === 'pendingMarquee') {
                 }
