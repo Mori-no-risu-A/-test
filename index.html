@@ -91,12 +91,7 @@
             border-radius: 10px;
         }
 
-        .subtext {
-            font-size: 12px;
-            color: #738091;
-            margin-top: 2px;
-            font-weight: 400;
-        }
+        
 
         .actions {
             display: flex;
@@ -127,9 +122,7 @@
             background: #116da8;
         }
 
-        .btn-danger {
-            color: #b44040;
-        }
+        
 
         .main {
             display: grid;
@@ -196,21 +189,9 @@
             margin-top: 11px;
         }
 
-        .help {
-            font-size: 12px;
-            color: #69778a;
-            line-height: 1.75;
-            margin-top: 13px;
-        }
+        
 
-        .help kbd {
-            border: 1px solid #c9d3dc;
-            border-bottom-width: 2px;
-            background: #fafbfc;
-            padding: 1px 5px;
-            border-radius: 5px;
-            color: #35485c;
-        }
+        
 
         .tokens-wrap {
             height: min(67vh, 690px);
@@ -285,9 +266,7 @@
             text-decoration: none;
         }
 
-        .token.dragged {
-            opacity: .65;
-        }
+        
 
         .selection-rect {
             position: fixed;
@@ -474,13 +453,7 @@
             background: #fff9ec;
         }
 
-        .personal-summary {
-            padding: 13px 14px;
-            text-align: right;
-            border-top: 1px solid #dfe8f1;
-            background: #fbfdff;
-            font-weight: 650;
-        }
+        
 
         #personalView[hidden],
         #standardOrderView[hidden] {
@@ -799,11 +772,7 @@
             color: #8290a0;
         }
 
-        .hintbar {
-            margin-top: 12px;
-            color: #7d8997;
-            font-size: 12px;
-        }
+        
 
         .status-pill {
             display: inline-flex;
@@ -943,9 +912,9 @@
         .personal-entry .field { height:29px; font-size:11px; }
         .personal-entry .payment-toggle, .personal-entry .change-toggle { height:29px; font-size:10px; }
         .payment-toggle { padding: 5px 3px; }
-        .personal-summary { padding: 8px 10px; }
-        .help { margin-top: 8px; line-height: 1.5; }
-        .hintbar { margin-top: 7px; line-height: 1.5; }
+        
+        
+        
         .source-footer { margin-top: 7px; }
         .paste-overlay[hidden] { display: none !important; }
         .paste-overlay { position: fixed; z-index: 20000; inset: 0; background: #182a3e88; display: flex; align-items: center; justify-content: center; padding: 18px; }
@@ -1051,16 +1020,8 @@
                 pointer-events: none;
                 opacity: .35;
             }
-            .order-row input[data-field="price"].mobile-fill-ready {
-                appearance: textfield;
-                -moz-appearance: textfield;
-            }
-            .order-row input[data-field="price"].mobile-fill-ready::-webkit-inner-spin-button,
-            .order-row input[data-field="price"].mobile-fill-ready::-webkit-outer-spin-button {
-                -webkit-appearance: none;
-                margin: 0;
-                pointer-events: none;
-            }
+            
+            
             #addRow.mobile-fill-ready { border-style: dashed; }
             #addRow.mobile-fill-ready .plus { color: #1680c3; border-color: #1680c3; }
             .order-row .field.mobile-fill-ready:focus { background: #e8f5ff; }
@@ -1162,8 +1123,8 @@
         }
 
         /* 共用的頁首統計與固定金額區：不隨分頁切換位移 */
-        .order-mini-stats { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:4px 13px; font-size:12px; color:#61758b; }
-        .order-mini-stats strong { color:#147cb5; font-variant-numeric:tabular-nums; }
+        
+        
         .order-panel { display:flex; flex-direction:column; min-height:0; }
         .order-panel .right-body { display:flex; flex-direction:column; flex:1; min-height:0; }
         #standardOrderView, #personalView { flex:1; min-height:0; flex-direction:column; }
@@ -1172,7 +1133,7 @@
         .order-fixed-footer { flex:none; position:relative; background:#fff; z-index:25; padding-top:4px; border-top:1px solid #e3eaf1; }
         .order-fixed-footer .order-footer { border-top:0; margin-top:0; }
         .order-fixed-footer .grand { margin:5px 0 0; }
-        .order-fixed-footer .shared-personal-total { background:#f7fbff; }
+        
         .order-fixed-footer [hidden] { display:none !important; }
         .help-dialog { max-height:min(80dvh,720px); display:flex; flex-direction:column; }
         .help-dialog-title { display:flex; justify-content:space-between; align-items:center; gap:12px; }
@@ -1180,14 +1141,14 @@
         .help-content { overflow:auto; line-height:1.7; font-size:13px; }
         .help-content h3 { margin:13px 0 3px; font-size:14px; }
         .help-content p { margin:2px 0 10px; }
-        .source-panel .help, .order-panel .hintbar { display:none; }
+        
         @media (width <= 1080px) {
             .order-panel .right-body { padding-bottom:0; }
             .order-fixed-footer {
                 padding:4px 0 max(4px, env(safe-area-inset-bottom));
             }
             .order-panel .panel-header { flex-wrap:wrap; }
-            .order-mini-stats { font-size:11px; gap:4px 10px; }
+            
             .order-fixed-footer .grand { padding:8px 10px; }
             .order-fixed-footer .money { font-size:18px; }
         }
@@ -1198,7 +1159,7 @@
             .order-fixed-footer .category-stats { gap:5px; font-size:11px; }
             .order-fixed-footer .category-stat .money { font-size:15px; }
             .order-fixed-footer .shared-grand .money { font-size:19px; }
-            .order-mini-stats { justify-content:flex-start; }
+            
         }
 
         /* 貼上模式：輸入框與確認按鈕共同填滿左側內容區，不留下大片空白。 */
@@ -1393,8 +1354,9 @@
         .name-box input { padding-right:8px; }
         .name-box.has-members input { padding-right:25px; }
         .quick-items { flex:1; }
-        .quick-plus { flex:none; border:1px solid #1680c3; color:#1680c3; background:white; border-radius:50%; width:31px; height:31px; padding:0; position:relative; font-size:0; line-height:0; }
-        .quick-plus { display:grid; place-items:center; }
+        .quick-plus { flex:none; border:1px solid #1680c3; color:#1680c3; background:white; border-radius:50%; width:31px; height:31px; padding:0; position:relative; font-size:0; line-height:0; 
+ display:grid; place-items:center; }
+        
         .quick-plus svg { display:block; width:16px; height:16px; pointer-events:none; }
 
         .source-warning { background:#fff9ec; color:#946319; }
@@ -1427,9 +1389,6 @@
             </button>
             <button class="btn" id="importBtn">
                 從剪貼簿貼上
-            </button>
-            <button class="btn btn-primary" id="copyBtn">
-                複製訂單摘要
             </button>
         </div>
     </header>
@@ -1490,16 +1449,6 @@
                         <span class="muted" id="tokenSummary">
                         </span>
                     </div>
-                    <p class="help">
-                        <b>
-                            點擊
-                        </b>
-                        切換選取；
-                        <kbd>
-                            Ctrl
-                        </kbd>
-                        ＋點擊切換 Disabled；空白處拖拉可框選（可累積）；從已選取物件拖曳可搬運整批。成功後僅本次搬運的物件變灰。Ctrl＋框選不提供。
-                    </p>
                 </div>
             </div>
         </section>
@@ -1639,8 +1588,8 @@
 
             const $$ = s => Array.from(document.querySelectorAll(s));
             const newRow = () => ({ id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9), name: '', price: '', qty: 0, manual: null });
-            const fresh = () => ({ raw: '', parsed: false, people: [], tokens: [], active: 'meal', categories: { meal: { rows: [newRow(), newRow(), newRow()], phone: '' }, drink: { rows: [newRow(), newRow(), newRow()], phone: '' } }, width: null, personal: [] });
-            let state = fresh(), undo = [], redo = [], seq = 0, pointer = null, suppressClick = false, highlighted = null, noticeTimer = null;
+            const fresh = () => ({ raw: '', parsed: false, people: [], tokens: [], active: 'meal', categories: { meal: { rows: [newRow(), newRow(), newRow()], phone: '' }, drink: { rows: [newRow(), newRow(), newRow()], phone: '' } }, personal: [] });
+            let state = fresh(), undo = [], redo = [], seq = 0, pointer = null, suppressClick = false, highlighted = null;
             function snapshot() {
                 return JSON.stringify(state);
             }
@@ -1663,7 +1612,6 @@
                     return;
                 redo.push(snapshot());
                 state = JSON.parse(undo.pop());
-                state.width = null;
                 renderAll();
                 updateUndo();
             }
@@ -1672,7 +1620,6 @@
                     return;
                 undo.push(snapshot());
                 state = JSON.parse(redo.pop());
-                state.width = null;
                 renderAll();
                 updateUndo();
             }
@@ -1861,7 +1808,7 @@
                             const input = document.createElement('input'); input.className = 'field ' + (field === 'due' ? 'personal-amount' : 'personal-received');
                             input.type = 'number'; input.min = '0'; input.step = 'any'; input.value = value ?? '';
                             input.disabled = disabled; input.readOnly = readOnly; input.dataset.personId = person.id; input.dataset.personalField = field;
-                            input.placeholder = field === 'due' ? '應收' : '';
+
                             input.setAttribute('aria-label', person.name + (field === 'due' ? '應收' : field === 'received' ? '實收' : '找零金額'));
                             wrap.append(input); return wrap;
                         };
@@ -1902,7 +1849,7 @@
                 const rows = state.personal || [];
                 const sum = rows.reduce((total, p) => total + retainedAmount(p), 0);
                 $('#personalTotal').textContent = '$' + money(sum);
-                updateMiniStats();
+                updateGrandTotal();
                 document.querySelectorAll('.personal-group-total').forEach(el => {
                     const groupSum = rows.filter(p => (p.department || '未分類') === el.dataset.department)
                         .reduce((total, p) => total + retainedAmount(p), 0);
@@ -1991,7 +1938,7 @@
             function catTotal(c) {
                 return state.categories[c].rows.reduce((s, r) => s + rowTotal(r), 0);
             }
-            function updateMiniStats() {
+            function updateGrandTotal() {
                 // 數量和金額在各自分頁已顯示，頁首不再重複列出。
                 // 個人金額頁：以文字解析出的個人應收加總（含手動修正）；其他頁維持品項統計。
                 const total = state.active === 'personal'
@@ -2005,7 +1952,7 @@
                 const qty = state.categories[state.active].rows.reduce((sum, r) => sum + (Number(r.qty) || 0), 0);
                 $('#categoryQty').textContent = money(qty);
                 $('#categoryTotal').textContent = '$' + money(cat);
-                updateMiniStats();
+                updateGrandTotal();
                 $$('[data-subtotal]').forEach(input => {
                     const r = state.categories[state.active].rows.find(r => r.id === input.dataset.subtotal);
                     if (r && document.activeElement !== input) {
@@ -2044,7 +1991,7 @@
                 $('#personalView').hidden = !isPersonal;
                 $('#standardFooterDetails').hidden = isPersonal;
                 $('#personalFooterTotal').hidden = !isPersonal;
-                updateMiniStats();
+                updateGrandTotal();
                 if (isPersonal) {
                     renderPersonal();
                     return;
@@ -2066,19 +2013,6 @@
                 renderSource();
                 renderRows();
                 updateUndo();
-            }
-            function setStatus(ids, status) {
-                let change = false;
-                for (const t of state.tokens) {
-                    if (ids.includes(t.id) && t.status !== status) {
-                        t.status = status;
-                        t.selOrder = 0;
-                        change = true;
-                    }
-                }
-                if (change) {
-                    renderSource();
-                }
             }
             function appendOrders(text) {
                 if (!state.parsed) { notify('請先確認原始接龍文字', 'error'); return false; }
@@ -2955,41 +2889,6 @@
                     e.key.toLowerCase() === 'z' && !e.shiftKey ? undoOp() : redoOp();
                 }
             });
-            function summary() {
-                let s = '【便當】\n';
-                for (const c of ['meal', 'drink']) {
-                    if (c === 'drink')
-                        s += '\n【飲料】\n';
-                    const cat = state.categories[c];
-                    for (const r of cat.rows) {
-                        if (!r.name.trim() && !Number(r.qty) && !Number(r.price))
-                            continue;
-                        s += `${r.name || '(未填品項)'} × ${r.qty}｜單價 ${r.price || 0}｜小計 ${money(rowTotal(r))}${r.manual !== null ? '（手動）' : ''}\n`;
-                    }
-                    s += `TEL：${cat.phone || '未填'}\n總計：${money(catTotal(c))} 元\n`;
-                }
-                return s + '\n合計：' + money(catTotal('meal') + catTotal('drink')) + ' 元';
-            }
-            $('#copyBtn').onclick = async () => {
-                try {
-                    await navigator.clipboard.writeText(summary());
-                    notify('已複製便當及飲料訂單摘要');
-                }
-                catch (err) {
-                    const a = document.createElement('textarea');
-                    a.value = summary();
-                    document.body.append(a);
-                    a.select();
-                    try {
-                        document.execCommand('copy');
-                        notify('已複製訂單摘要');
-                    }
-                    catch (e) {
-                        notify('複製失敗，請檢查瀏覽器剪貼簿權限', 'error');
-                    }
-                    a.remove();
-                }
-            };
             // 保留原始狀態 JSON 格式，與舊版匯出的 .json 備份相容。
             async function copyBackupText(text) {
                 if (navigator.clipboard?.writeText) {
@@ -3030,7 +2929,7 @@
                 const before = snapshot();
                 state = d;
                 state.active = ['meal', 'drink', 'personal'].includes(state.active) ? state.active : 'meal';
-                state.width = null; // 舊版備份的手動欄寬不再使用
+                delete state.width; // 舊版備份的手動欄寬不再使用
                 if (!Array.isArray(state.personal)) state.personal = buildPersonalRows(state.people);
                 state.tokens.forEach(t => { if (t.status === 'selected') t.status = 'normal'; });
                 pushHistory(before);
