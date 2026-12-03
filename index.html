@@ -2093,6 +2093,12 @@
                 <p>貼上 LINE 接龍文字並確認，每行視為一筆接龍。格式異常時可按「修正」單獨編輯。「設為已處理」會將物件標記為已處理，不影響訂單統計。</p>
                 <h3>電腦／手機操作</h3>
                 <p>電腦：可拖拉空白處框選物件，再整批拖入訂單欄位；Ctrl＋點擊物件可切換已處理／未處理狀態。<br>手機：先選取物件，再切換至「訂單統計」，點擊藍色提示區即可填入。</p>
+                <h3>拖曳／點擊填入規則</h3>
+                <p><strong>空白品項／新增品項（＋）：</strong>最後選取的純數字會覆蓋價格，其餘物件（包含其他純數字）依原文順序合併為品名，數量直接設為 1；未選取純數字則保留原價格。<br>
+                <strong>已有品項：</strong>將所有物件（包含純數字）視為文字，附加至原品名，價格與數量不變。只有空白品項／新增品項至少需選取一個非純數字物件。<br>
+                <strong>數量：</strong>依選取的物件個數累加（包含純數字物件），空白視為 0。例如拖入兩個物件，數量就增加 2。<br>
+                <strong>價格：</strong>一次僅接受一個純數字物件，覆蓋原價格。<br>
+                成功填入後，所有選取的物件皆會標記為已處理；小計不接受物件填入。</p>
                 <h3>便當／飲料統計</h3>
                 <p>價格支援乘法算式（如 7*6）。小計可手動修改，右鍵點擊小計可恢復自動計算。拖曳品項前方的編號可調整順序。</p>
                 <h3>個人金額</h3>
@@ -2100,8 +2106,7 @@
                 <h3>加單與重新編輯</h3>
                 <p>「批次加單」及下方圓形加號可新增訂單並保留原有資料。輸入姓名可搜尋名單，未指定科名時選取姓名會自動帶入科名。重新編輯接龍文字並確認，會重建物件及個人金額，但保留便當、飲料統計。</p>
                 <h3>菜單圖片</h3>
-                <p>按 Ctrl＋V 或拖放圖片，可加入或取代目前分頁的圖片。右鍵點擊圖片（手機長按）可取代或移除圖片。雙擊分頁名稱可改名。</p>
-                <p>滑鼠滾輪或手機雙指可縮放圖片；拖曳圖片可查看不同區域。右下角四角框圖示可恢復完整圖片。拖曳分頁列空白處或最小化按鈕可移動視窗，拖曳視窗邊緣可調整大小。雙擊主工具列的「菜單圖片」可將視窗移回中央。</p>
+                <p>右鍵點擊圖片（手機長按）可取代或移除圖片；雙擊分頁名稱可改名。滾輪或雙指縮放，拖曳圖片平移，四角框圖示恢復完整圖片。拖曳分頁列空白處或最小化按鈕可移動視窗，拖曳邊緣可調整大小；雙擊工具列「菜單圖片」可將視窗移回中央。</p>
                 <h3>自動儲存與備份</h3>
                 <p>資料自動儲存在目前瀏覽器，重新整理後仍會保留。清除瀏覽器網站資料可能造成資料遺失。「複製到剪貼簿」可備份或跨裝置傳送訂單，再以「從剪貼簿貼上」還原；<strong>不包含菜單圖片及本機設定</strong>。</p>
                 <p>「清除資料」會清空訂單、菜單圖片及本機設定，<strong>無法復原</strong>。</p>
@@ -3312,70 +3317,40 @@
                     pushHistory(before);
                 editBefore.delete($('#phone'));
             });
-            // Price is a standalone numeric token; mixed text+trailing number can be parsed as a dish.
+            // 來源已在 splitMenu 階段拆分；填入時只辨識獨立純數字物件。
             function pureNumber(s) {
                 return /^\d+(?:\.\d+)?$/.test(s.trim());
-            }
-            function splitPrice(raw) {
-                const s = raw.trim();
-                if (hasMultiplierSuffix(s))
-                    return { name: s, price: null };
-                if (pureNumber(s))
-                    return { name: '', price: s };
-                const m = s.match(/^(.*?)(\d+(?:\.\d+)?)(\s*(?:\([^()]*\)|（[^（）]*）))*$/u);
-                if (m && m[1].trim() && !/^\d+$/.test(m[1].trim()))
-                    return { name: (m[1] + (m[3] || '')).trim(), price: m[2] };
-                return { name: s, price: null };
-            }
-            function interpret(tokens) {
-                const arranged = [...tokens].sort((a, b) => a.order - b.order);
-                const names = [], prices = [];
-                for (const t of arranged) {
-                    const s = splitPrice(t.text);
-                    if (s.name)
-                        names.push(s.name);
-                    if (s.price !== null)
-                        prices.push({ price: s.price, order: t.selOrder || 0, idx: t.order });
-                }
-                prices.sort((a, b) => a.order - b.order || a.idx - b.idx);
-                return { names, price: prices.length ? prices.at(-1).price : null, nonNumeric: arranged.filter(t => !pureNumber(t.text)).length, raw: arranged.map(t => t.text).join(' ') };
             }
             function decideDrop(kind, row, tokens) {
                 if (!tokens.length)
                     return { error: '請先選取左側項目' };
-                const info = interpret(tokens);
-                if (kind === 'price') {
-                    if (tokens.length !== 1)
-                        return { error: '價格欄位一次只能接收一個物件' };
-                    if (!pureNumber(tokens[0].text))
-                        return { error: '價格欄位只接受純數字區塊' };
-                    if (row.price === tokens[0].text)
-                        return { error: '價格沒有變化，未處理來源物件' };
-                    return { row: { ...row, price: tokens[0].text } };
-                }
                 const next = { ...row };
-                if (kind === 'name' && row.name.trim()) {
-                    next.name = (row.name.trim() + ' ' + info.raw).trim();
-                    return { row: next };
-                }
-                if (kind === 'name' || (kind === 'qty' && Number(row.qty) === 0)) {
-                    if (!info.names.length && !row.name.trim())
-                        return { error: '無法建立品項：請至少選取一個餐點名稱' };
-                    if (!next.name.trim() && info.names.length)
-                        next.name = info.names.join(' ');
-                    if ((next.price === '' || next.price == null) && info.price !== null)
-                        next.price = info.price;
-                    next.qty = (Number(next.qty) || 0) + 1;
+                if (kind === 'price') {
+                    if (tokens.length !== 1 || !pureNumber(tokens[0].text))
+                        return { error: '價格欄位一次只接受一個純數字物件' };
+                    next.price = tokens[0].text.trim();
                     return { row: next };
                 }
                 if (kind === 'qty') {
-                    next.qty = (Number(next.qty) || 0) + info.nonNumeric;
-                    if (!next.name.trim() && info.names.length)
-                        next.name = info.names.join(' ');
-                    if ((next.price === '' || next.price == null) && info.price !== null)
-                        next.price = info.price;
-                    if (next.qty === Number(row.qty) && next.price === row.price && next.name === row.name)
-                        return { error: '沒有可增加的數量，且沒有空白欄位可補入' };
+                    next.qty = (Number(row.qty) || 0) + tokens.length;
+                    return { row: next };
+                }
+                if (kind === 'name') {
+                    const arranged = [...tokens].sort((a, b) => a.order - b.order);
+                    if (row.name.trim()) {
+                        const names = arranged.map(t => t.text.trim()).filter(Boolean);
+                        if (!names.length) return { error: '請選取有效的文字物件' };
+                        next.name = [row.name.trim(), ...names].join(' ');
+                    } else {
+                        if (!arranged.some(t => t.text.trim() && !pureNumber(t.text)))
+                            return { error: '空白品項至少需要一個非純數字物件' };
+                        const prices = arranged.filter(t => pureNumber(t.text))
+                            .sort((a, b) => (a.selOrder || 0) - (b.selOrder || 0) || a.order - b.order);
+                        const priceToken = prices.at(-1);
+                        next.name = arranged.filter(t => t !== priceToken).map(t => t.text.trim()).filter(Boolean).join(' ');
+                        next.qty = 1;
+                        if (priceToken) next.price = priceToken.text.trim();
+                    }
                     return { row: next };
                 }
                 return { error: '不支援此拖放位置' };
