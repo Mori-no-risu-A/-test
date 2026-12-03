@@ -2100,11 +2100,11 @@
                     </div>
                     <div class="grand shared-grand shared-totals" aria-label="金額統計">
                         <div class="total-line">
-                            <span id="grandTotalLabel">便當 ＋ 飲料　合計應收</span>
+                            <span id="grandTotalLabel">便當 ＋ 飲料</span>
                             <span class="money" id="grandTotal">$0</span>
                         </div>
                         <div class="total-line" id="personalFooterTotal" hidden>
-                            <span>合計實收</span>
+                            <span>總實收</span>
                             <span class="money" id="personalTotal">$0</span>
                         </div>
                     </div>
@@ -2129,7 +2129,7 @@
                 <h3>便當／飲料統計</h3>
                 <p>價格支援乘法算式（如 7*6）。小計可手動修改，右鍵點擊小計可恢復自動計算。拖曳品項前方的編號可調整順序。</p>
                 <h3>個人金額</h3>
-                <p>預設以冒號後最後一個純數字區塊作為應收金額，請確認是否正確。個人應收與便當、飲料統計分開計算。確認收款時，實收若留空則自動填入應收金額；合計實收會扣除已返還的找零。</p>
+                <p>預設以冒號後最後一個純數字區塊作為應收金額，請確認是否正確。個人應收與便當、飲料統計分開計算。確認收款時，實收若留空則自動填入應收金額；總實收會扣除已返還的找零。</p>
                 <h3>加單與重新編輯</h3>
                 <p>「批次加單」及下方圓形加號可新增訂單並保留原有資料。輸入姓名可搜尋名單，未指定科名時選取姓名會自動帶入科名。重新編輯接龍文字並確認，會重建物件及個人金額，但保留便當、飲料統計。</p>
                 <h3>菜單圖片</h3>
@@ -2552,7 +2552,7 @@
                         .reduce((total, p) => total + retainedAmount(p), 0);
                     const groupRows = rows.filter(p => (p.department || '未分類') === el.dataset.department);
                     const dueSum = groupRows.reduce((total, p) => total + personalAmount(p.amount), 0);
-                    el.textContent = '總應收 $' + money(dueSum) + '　總實收 $' + money(groupSum);
+                    el.textContent = '應收 $' + money(dueSum) + '　實收 $' + money(groupSum);
                 });
                 // 實收輸入時即時更新找零顯示；無須找零或已找零時停用金額欄位。
                 document.querySelectorAll('.personal-entry').forEach(row => {
@@ -2654,7 +2654,7 @@
                 const total = state.active === 'personal'
                     ? (state.personal || []).reduce((sum, person) => sum + personalAmount(person.amount), 0)
                     : catTotal('meal') + catTotal('drink');
-                $('#grandTotalLabel').textContent = state.active === 'personal' ? '合計應收(文字內容)' : '便當 ＋ 飲料　合計應收';
+                $('#grandTotalLabel').textContent = state.active === 'personal' ? '總應收（文字內容）' : '便當 ＋ 飲料';
                 $('#grandTotal').textContent = '$' + money(total);
             }
             function refreshTotals() {
