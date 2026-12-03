@@ -2084,35 +2084,22 @@
         <section class="paste-dialog help-dialog" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
             <div class="help-dialog-title"><h2 id="helpTitle">使用說明</h2><button class="btn" id="helpClose" type="button">關閉</button></div>
             <div class="help-content">
-                <h3>文字內容與解析</h3>
-                <p>貼上 LINE 接龍文字並按「確認」，每一非空白行視為一筆接龍。若偵測到冒號缺漏或科別括號不完整，將標記異常，可按「修正」進行單筆編輯，不影響其他資料。</p>
-                <h3>物件選取與 Disabled</h3>
-                <p>點擊物件可切換選取狀態。「取消全部選取」可清除目前選取的物件。「設為 Disabled」可將選取物件標記為已處理，<strong>不影響訂單統計</strong>。灰色物件代表已處理，不可直接選取或搬運。</p>
-                <h3>電腦版操作</h3>
-                <p>空白處拖拉可框選物件，並可累積選取。拖曳已選取的物件可整批搬運至訂單欄位。Ctrl＋點擊可切換個別物件的 Disabled 狀態。</p>
-                <h3>手機版操作</h3>
-                <p>先於「文字內容」選取物件，再切換至「訂單統計」，點擊藍色提示的欄位或新增區即可填入。選取物件時，數量增減按鈕暫停作用，以避免誤觸。</p>
+                <h3>文字內容與物件</h3>
+                <p>貼上 LINE 接龍文字並確認，每行視為一筆接龍。格式異常時可按「修正」單獨編輯。「設為 Disabled」會將物件標記為已處理，不影響訂單統計。</p>
+                <h3>電腦／手機操作</h3>
+                <p>電腦：可拖拉空白處框選物件，再整批拖入訂單欄位；Ctrl＋點擊可切換物件的 Disabled 狀態。<br>手機：先選取物件，再切換至「訂單統計」，點擊藍色提示區即可填入。</p>
                 <h3>便當／飲料統計</h3>
-                <p>品項、價格及數量可手動修改，數量可透過 ▲／▼ 增減。小計預設自動計算，也可手動修改，右鍵點擊小計可恢復自動計算。價格可輸入數字或兩數相乘（例如 7*6、6.5×8），保留算式顯示；空白或無效價格暫以 0 計算，無效格式會以淡黃色提示。拖曳品項前方的編號可調整順序。電話依便當及飲料分別儲存。</p>
+                <p>價格支援乘法算式（如 7*6）。小計可手動修改，右鍵點擊小計可恢復自動計算。拖曳品項前方的編號可調整順序。</p>
                 <h3>個人金額</h3>
-                <p>依科別分組，預設取冒號後品項內容的最後一個純數字區塊作為應收金額，請自行確認金額是否正確。「合計應收(文字內容)」為個人應收金額加總（含手動修正），不受便當及飲料統計影響。</p>
-                <p>點擊「未收」確認收款；若實收空白，會自動填入應收金額。確認收款後將鎖定應收及實收欄位，實收不足時不可確認收款。完成找零後點擊「待找零」切換為「已找零」，合計實收將扣除已返還的找零金額。</p>
-                <h3>批次加單</h3>
-                <p>按上方「＋ 批次加單」，僅貼上本次新增的接龍文字。確認後會附加至原始文字末端，並更新物件清單與個人金額，保留原有資料及處理狀態。</p>
-                <h3>單獨加單</h3>
-                <p>在文字內容最下方填寫品項及金額，再按圓形加號。科別及姓名可留空；未填科別歸入未分類，未填姓名會在文字內容與個人金額顯示相同的未辨識姓名編號。科別與姓名均支援手動輸入，已建立成員表的科別可連動選擇姓名。新增後會自動編號，並保留上次輸入的科別。</p>
-                <h3>重新貼上／編輯</h3>
-                <p>可修改原始接龍文字。按「確認」將<strong>重新解析整份文字，重建物件及個人金額資料</strong>，原有便當及飲料統計仍保留；按「取消」則返回原有清單，保留原有狀態。</p>
+                <p>預設以冒號後最後一個純數字區塊作為應收金額，請確認是否正確。個人應收與便當、飲料統計分開計算。確認收款時，實收若留空則自動填入應收金額；合計實收會扣除已返還的找零。</p>
+                <h3>加單與重新編輯</h3>
+                <p>「批次加單」及下方圓形加號可新增訂單並保留原有資料。重新編輯接龍文字並確認，會重建物件及個人金額，但保留便當、飲料統計。</p>
                 <h3>菜單圖片</h3>
-                <p>按上方「菜單圖片」開啟或收起浮動視窗，開啟時仍可操作原本的點餐頁面。複製圖片後可在視窗開啟時按 Ctrl＋V，或按「貼上圖片」、「選擇圖片」，也可將圖片拖放至圖片區域。支援多張圖片；上方「＋」建立空白分頁。初始保留一個「新菜單」空白分頁。貼上、選擇及拖放圖片皆作用於目前分頁：空白時填入，已有圖片時直接取代。貼上與選擇圖片按鈕只在空白畫面顯示；在圖片區按右鍵或手機長按，可貼上、選擇或移除圖片，移除圖片不刪除分頁。</p>
-                <h3>菜單分頁與視窗操作</h3>
-                <p>單擊分頁切換圖片，雙擊分頁名稱可改名，按 Enter 或點擊其他地方確認，按 Esc 取消；名稱留空時保留原名稱。分頁右側的小 × 會直接刪除該菜單，不另行確認；刪除最後一頁時建立「新菜單」並重置編號。拖曳分頁名稱可調整順序；拖曳上方灰藍色分頁列的空白處可移動視窗；首次加入圖片時按遞增編號命名，已自訂名稱則保留，刪除或排序不改變其他名稱。拖曳視窗時可自由移出畫面；放開後若超出安全範圍，視窗會平滑回彈，使分頁列高度完整可見，左右至少保留約兩倍分頁列高度。視窗最右側的 − 用於最小化視窗，不刪除圖片；再次按上方「菜單圖片」可恢復視窗，保留分頁、位置、尺寸及圖片縮放狀態。雙擊主工具列的「菜單圖片」可將視窗移回畫面中央。</p>
-                <p>使用滑鼠滾輪、手機雙指張開／捏合，或圖片右下角的 ＋／− 放大、縮小圖片；手機放開其中一指後可接續單指拖曳。放大後按住圖片拖曳可查看不同區域。右下角四角框圖示「符合視窗」可恢復完整圖片。拖曳視窗頂部空白處可移動視窗，拖曳四邊或四角可調整視窗大小。</p>
-                <h3>本機自動儲存與清除資料</h3>
-                <p>訂單、接龍文字、收款及找零狀態和菜單圖片均自動儲存在目前瀏覽器。重新整理或重開頁面會嘗試還原資料，復原與重做紀錄不跨重整保留。清除瀏覽器網站資料、切換瀏覽器或使用不同來源網址可能無法取回原資料。</p>
-                <p>按上方「清除資料」並確認後，將清空全部訂單、收款紀錄、菜單圖片及復原／重做紀錄，<strong>無法復原</strong>。</p>
-                <h3>備份與跨裝置傳送</h3>
-                <p>按「複製到剪貼簿」可將訂單 JSON 備份另行保存或傳送至其他裝置，再使用「從剪貼簿貼上」還原。<strong>備份不包含菜單圖片</strong>；圖片只保留在原本的瀏覽器，其他裝置需自行貼上或選擇圖片。還原訂單備份不會清除目前的菜單圖片。</p>
+                <p>按 Ctrl＋V 或拖放圖片，可加入或取代目前分頁的圖片。右鍵點擊圖片（手機長按）可取代或移除圖片。雙擊分頁名稱可改名。</p>
+                <p>滑鼠滾輪或手機雙指可縮放圖片；拖曳圖片可查看不同區域。右下角四角框圖示可恢復完整圖片。拖曳分頁列空白處可移動視窗，拖曳視窗邊緣可調整大小。雙擊主工具列的「菜單圖片」可將視窗移回中央。</p>
+                <h3>自動儲存與備份</h3>
+                <p>資料自動儲存在目前瀏覽器，重新整理後仍會保留。清除瀏覽器網站資料可能造成資料遺失。「複製到剪貼簿」可備份或跨裝置傳送訂單，再以「從剪貼簿貼上」還原；<strong>不包含菜單圖片及本機設定</strong>。</p>
+                <p>「清除資料」會清空訂單、菜單圖片及本機設定，<strong>無法復原</strong>。</p>
             </div>
         </section>
     </div>
@@ -2174,13 +2161,41 @@
             const newRow = () => ({ id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9), name: '', price: '', qty: 0, manual: null });
             const fresh = () => ({ raw: '', parsed: false, people: [], tokens: [], active: 'meal', categories: { meal: { rows: [newRow(), newRow(), newRow()], phone: '' }, drink: { rows: [newRow(), newRow(), newRow()], phone: '' } }, personal: [] });
             let state = fresh(), undo = [], redo = [], seq = 0, pointer = null, suppressClick = false, highlighted = null;
-            const storageKey = 'order-tool-state-v2';
-            let saveWarning = false;
-            function saveLocal() {
+            // All persistent data lives in one database; clipboard JSON remains state only.
+            const dbReady = new Promise((resolve,reject) => {
                 try {
-                    localStorage.setItem(storageKey, JSON.stringify({state, draft: !state.parsed ? $('#rawText').value : null}));
-                    saveWarning = false;
-                } catch (_) { if (!saveWarning) { saveWarning = true; notify('本機訂單儲存失敗，請複製備份', 'error'); } }
+                    const req=indexedDB.open('OrderToolDB',1);
+                    req.onupgradeneeded=()=>{
+                        for(const name of ['orders','menus','settings'])
+                            if(!req.result.objectStoreNames.contains(name))req.result.createObjectStore(name,{keyPath:'id'});
+                    };
+                    req.onsuccess=()=>{const db=req.result;db.onversionchange=()=>db.close();resolve(db);};
+                    req.onerror=()=>reject(req.error);
+                    req.onblocked=()=>reject(new Error('Database upgrade blocked'));
+                }catch(e){reject(e);}
+            });
+            async function transact(names,mode,action){
+                const db=await dbReady;
+                return new Promise((resolve,reject)=>{
+                    const tx=db.transaction(names,mode);
+                    let result;
+                    tx.oncomplete=()=>resolve(result);
+                    tx.onabort=tx.onerror=()=>reject(tx.error||new Error('Database transaction failed'));
+                    try{result=action(tx);}catch(e){try{tx.abort();}catch(_){}reject(e);}
+                });
+            }
+            let storageReady=false, clearing=false, saveWarning=false, lastOrder=null, pendingOrder=null, orderQueue=Promise.resolve();
+            function orderData(){return JSON.stringify({state,draft:!state.parsed?$('#rawText').value:null});}
+            function saveLocal(){
+                if(!storageReady||clearing)return orderQueue;
+                const data=orderData();
+                if(data===pendingOrder||(pendingOrder===null&&data===lastOrder))return orderQueue;
+                pendingOrder=data;
+                orderQueue=orderQueue.then(async()=>{
+                    if(data!==lastOrder){await transact(['orders'],'readwrite',tx=>tx.objectStore('orders').put({id:'current',...JSON.parse(data)}));lastOrder=data;}
+                    saveWarning=false;
+                }).catch(()=>{if(!saveWarning){saveWarning=true;notify('本機訂單儲存失敗，請複製備份','error');}}).finally(()=>{if(pendingOrder===data)pendingOrder=null;});
+                return orderQueue;
             }
             function snapshot() {
                 return JSON.stringify(state);
@@ -3732,34 +3747,15 @@
                 });
                 orderWidthObserver.observe($('.order-scroll'));
             }
-            let savedDraft = null;
-            try {
-                const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
-                if (saved?.state?.categories?.meal?.rows && saved.state.categories.drink?.rows && Array.isArray(saved.state.people) && Array.isArray(saved.state.tokens)) {
-                    state = saved.state; savedDraft = saved.draft;
-                    seq = Math.max(0, ...state.tokens.map(t => Number(t.selOrder)||0));
-                }
-            } catch (_) { notify('無法讀取本機備份', 'error'); }
-            renderAll();
-            if (!state.parsed && typeof savedDraft === 'string') $('#rawText').value = savedDraft;
-            // Save after existing handlers, including edits not yet blurred.
-            for (const evt of ['input','change','click','pointerup','keydown','focusout']) document.addEventListener(evt, () => queueMicrotask(saveLocal));
-            window.addEventListener('pagehide', saveLocal);
-            document.addEventListener('visibilitychange', () => { if (document.hidden) saveLocal(); });
-
+            // Prevent edits while asynchronous startup is reading the saved state.
+            document.body.inert=true;
+            for(const evt of ['input','change','click','pointerup','keydown','focusout'])document.addEventListener(evt,()=>queueMicrotask(saveLocal));
+            window.addEventListener('pagehide',saveLocal);
+            document.addEventListener('visibilitychange',()=>{if(document.hidden)saveLocal();});
             const win = $('#menuWindow'), canvas = $('#menuCanvas'), image = $('#menuImage');
             let menuNameEdit = null, menuSerial=0, menuLoaded=false, menuContextTarget=null, uploadTarget=null;
             let menus = [], activeMenu = null, zoom = 1, panX = 0, panY = 0, imageURL = null, gesture = null, generation = 0;
-            const dbReady = new Promise((resolve,reject) => {
-                try { const req = indexedDB.open('order-tool-menus-v1',1);
-                    req.onupgradeneeded = () => req.result.createObjectStore('menus',{keyPath:'id'});
-                    req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error);
-                } catch(e) { reject(e); }
-            });
-            async function menuDB(mode, action) {
-                const db = await dbReady;
-                return new Promise((resolve,reject) => { const tx=db.transaction('menus',mode), req=action(tx.objectStore('menus')); tx.oncomplete=()=>resolve(req.result); tx.onabort=tx.onerror=()=>reject(tx.error || req.error); });
-            }
+            let savedMenus=new Map(), savedSettings=null;
             function menuError(){ notify('菜單本機儲存失敗，請檢查瀏覽器儲存權限或容量','error'); }
             const tabList=$('#menuTabs');
             let tabDragActive=false, tabMotionTimer=0, tabMotionFrame=0;
@@ -3791,7 +3787,7 @@
                 const list=$('#menuTabs'); list.replaceChildren();
                 for(const m of menus){
                     const wrap=document.createElement('div'); wrap.dataset.id=m.id; wrap.className='menu-tab-wrap'+(m.id===activeMenu?' active':'');
-                    const b=document.createElement('button'); b.className='small-btn menu-tab-name'; setTabLabel(b,m.name); b.setAttribute('role','tab'); b.setAttribute('aria-selected',String(m.id===activeMenu)); b.onclick=()=>{if(activeMenu!==m.id)selectMenu(m.id);}; b.ondblclick=()=>editMenuName(m.id,b);
+                    const b=document.createElement('button'); b.className='small-btn menu-tab-name'; setTabLabel(b,m.name); b.setAttribute('role','tab'); b.setAttribute('aria-selected',String(m.id===activeMenu)); b.onclick=()=>{if(activeMenu!==m.id){selectMenu(m.id);queueMenu(saveMenus);}}; b.ondblclick=()=>editMenuName(m.id,b);
                     const x=document.createElement('button'); x.type='button'; x.className='menu-tab-close'; x.innerHTML=$('#menuAdd').innerHTML; x.title='刪除菜單'; x.setAttribute('aria-label','刪除 '+m.name); x.onclick=e=>{e.stopPropagation();deleteMenu(m.id);};
                     wrap.append(b,x);list.append(wrap); bindTabDrag(b,wrap);
                 }
@@ -3832,9 +3828,9 @@
                 if(win.hidden)openMenu();
                 stopMenuSnap();
                 const r=win.getBoundingClientRect();
-                positionMenu((innerWidth-r.width)/2,(innerHeight-r.height)/2);
+                positionMenu((innerWidth-r.width)/2,(innerHeight-r.height)/2);queueMenu(saveMenus);
             }
-            function closeMenu(){stopMenuSnap();clampWindow();hideMenuContext();menuTouches.clear();canvas.classList.remove('panning');if(menuNameEdit)menuNameEdit.finish(false);win.hidden=true;}
+            function closeMenu(){stopMenuSnap();clampWindow();hideMenuContext();menuTouches.clear();canvas.classList.remove('panning');if(menuNameEdit)menuNameEdit.finish(false);win.hidden=true;queueMenu(saveMenus);}
             // Only the full height of the tab strip and a horizontal recovery area must remain visible.
             function positionMenu(left,top){
                 const r=win.getBoundingClientRect(), title=$('#menuTitle');
@@ -3862,7 +3858,7 @@
                 menuSnap=a;a.onfinish=()=>{if(menuSnap===a)menuSnap=null;};
             }
             function clampWindow(){const r=win.getBoundingClientRect();if(!r.width)return;positionMenu(r.left,r.top);}
-            window.addEventListener('resize',()=>{if(!win.hidden&&!gesture){stopMenuSnap();clampWindow();}});
+            window.addEventListener('resize',()=>{if(!win.hidden&&!gesture){stopMenuSnap();clampWindow();queueMenu(saveMenus);}});
             function changeZoom(next,x=canvas.clientWidth/2,y=canvas.clientHeight/2){if(!menus.find(m=>m.id===activeMenu)?.blob)return; const old=zoom;zoom=Math.max(1,Math.min(12,next)); const dx=x-canvas.clientWidth/2,dy=y-canvas.clientHeight/2;panX=dx-(dx-panX)*zoom/old;panY=dy-(dy-panY)*zoom/old;drawImage();}
             $('#menuPlus').onclick=()=>changeZoom(zoom*1.25);$('#menuMinus').onclick=()=>changeZoom(zoom/1.25);$('#menuFit').onclick=()=>{zoom=1;panX=panY=0;drawImage();};
             canvas.addEventListener('wheel',e=>{if(!activeMenu)return;e.preventDefault();const r=canvas.getBoundingClientRect();changeZoom(zoom*Math.exp(-e.deltaY*.002),e.clientX-r.left,e.clientY-r.top);},{passive:false});
@@ -3897,11 +3893,27 @@
                 Object.assign(win.style,{left:l+'px',top:t+'px',width:r-l+'px',height:b-t+'px'});
                 positionMenu(l,t);
             });
-            for(const ev of ['pointerup','pointercancel','lostpointercapture'])win.addEventListener(ev,e=>{if(gesture?.id===e.pointerId){const type=gesture.type;gesture=null;canvas.classList.remove('panning');if(type==='move')snapMenuWindow();}});
+            for(const ev of ['pointerup','pointercancel','lostpointercapture'])win.addEventListener(ev,e=>{if(gesture?.id===e.pointerId){const type=gesture.type;gesture=null;canvas.classList.remove('panning');if(type==='move')snapMenuWindow();if(type!=='pan')queueMenu(saveMenus);}});
             let menuAddQueue=Promise.resolve();
             const blankMenu=()=>({id:Date.now()+'-'+Math.random().toString(36).slice(2),name:'新菜單',blob:null,created:Date.now(),numbered:false,customName:false});
-            function saveMenus(){return menuDB('readwrite',store=>{store.clear();for(const m of menus)store.put(m);return store.put({id:'__menu_meta__',serial:menuSerial,order:menus.map(m=>m.id),active:activeMenu});});}
-            function queueMenu(action){const gen=generation;menuAddQueue=menuAddQueue.then(async()=>{if(!menuLoaded||gen!==generation)return;await action();}).catch(menuError);return menuAddQueue;}
+            function menuSignature(m){const {blob,...meta}=m;return {blob,meta:JSON.stringify(meta)};}
+            function windowSettings(){return Object.fromEntries(['left','top','width','height'].map(k=>[k,win.style[k]]));}
+            function settingsData(){return {id:'menu',serial:menuSerial,order:menus.map(m=>m.id),active:activeMenu,geometry:windowSettings()};}
+            async function saveMenus(){
+                if(clearing)return;
+                const records=menus.map(m=>({...m})), next=new Map(records.map(m=>[m.id,menuSignature(m)]));
+                const changed=records.filter(m=>{const old=savedMenus.get(m.id),n=next.get(m.id);return !old||old.blob!==n.blob||old.meta!==n.meta;});
+                const removed=[...savedMenus.keys()].filter(id=>!next.has(id));
+                const settings=settingsData(), key=JSON.stringify(settings), settingsChanged=key!==savedSettings;
+                const names=[];if(changed.length||removed.length)names.push('menus');if(settingsChanged)names.push('settings');
+                if(!names.length)return;
+                await transact(names,'readwrite',tx=>{
+                    if(names.includes('menus')){const store=tx.objectStore('menus');for(const id of removed)store.delete(id);for(const m of changed)store.put(m);}
+                    if(settingsChanged)tx.objectStore('settings').put(settings);
+                });
+                savedMenus=next;savedSettings=key;
+            }
+            function queueMenu(action){const gen=generation;menuAddQueue=menuAddQueue.then(async()=>{if(!menuLoaded||clearing||gen!==generation)return;await action();}).catch(menuError);return menuAddQueue;}
             function setMenuImage(files,id=activeMenu){const blob=files.find(b=>b&&b.type.startsWith('image/')&&b.type!=='image/svg+xml');if(!blob)return;return queueMenu(async()=>{const m=menus.find(m=>m.id===id);if(!m)return;if(!m.numbered){menuSerial++;if(!m.customName)m.name='菜單 '+menuSerial;m.numbered=true;}m.blob=blob;redrawMenu();if(activeMenu===id)selectMenu(id);await saveMenus();});}
             $('#menuAdd').onclick=()=>queueMenu(async()=>{const m=blankMenu();menus.push(m);selectMenu(m.id);await saveMenus();});
             function upload(id=activeMenu){uploadTarget=id;$('#menuFile').click();} $('#menuUpload').onclick=()=>upload();
@@ -4032,8 +4044,49 @@
             document.addEventListener('pointerdown',e=>{if(menuNameEdit&&!e.target.closest('.menu-name-edit'))menuNameEdit.finish(false);},true);
 
             function deleteMenu(id){return queueMenu(async()=>{const index=menus.findIndex(m=>m.id===id);if(index<0)return;menus.splice(index,1);if(!menus.length){menuSerial=0;menus.push(blankMenu());}if(activeMenu===id)selectMenu(menus[Math.min(index,menus.length-1)].id);else redrawMenu();await saveMenus();});}
-            const loadGeneration=generation;menuDB('readonly',s=>s.getAll()).then(async items=>{if(loadGeneration!==generation)return;const meta=items.find(m=>m.id==='__menu_meta__');menus=items.filter(m=>m.id!=='__menu_meta__').sort((a,b)=>a.created-b.created);if(meta?.order){const rank=new Map(meta.order.map((id,i)=>[id,i]));menus.sort((a,b)=>(rank.get(a.id)??999999)-(rank.get(b.id)??999999));}menuSerial=Math.max(meta?.serial||0,0,...menus.map(m=>Number(/^菜單 (\d+)$/.exec(m.name)?.[1])||0));for(const m of menus){if(m.numbered===undefined)m.numbered=!!m.blob;if(m.customName===undefined)m.customName=!/^菜單 \d+$/.test(m.name)&&m.name!=='新菜單';if(!m.blob&&!m.customName&&!m.numbered)m.name='新菜單';}if(!menus.length)menus.push(blankMenu());menuLoaded=true;selectMenu(menus.find(m=>m.id===meta?.active)?.id||menus[0].id);await saveMenus();}).catch(menuError);
-            $('#clearDataBtn').onclick=async()=>{if(!confirm('確定清除全部訂單、收款紀錄及菜單圖片？此操作無法復原。'))return;generation++;hideMenuContext();cancelLongPress();await menuAddQueue;try{await menuDB('readwrite',s=>s.clear());}catch(_){menuError();return;} document.activeElement?.blur();state=fresh();undo=[];redo=[];seq=0;menus=[blankMenu()];menuSerial=0;menuLoaded=true;selectMenu(menus[0].id);await saveMenus().catch(menuError);win.hidden=true;renderAll();$('#rawText').value='';for(const id of ['quickDept','quickName','quickItems','addOrdersText','pasteBackupText']){const el=$('#'+id);if(el)el.value='';}saveLocal();notify('已清除全部資料');};
+            async function initializeStorage(){
+                let savedDraft=null;
+                try{
+                    const requests=await transact(['orders','menus','settings'],'readonly',tx=>({
+                        orders:tx.objectStore('orders').get('current'),menus:tx.objectStore('menus').getAll(),settings:tx.objectStore('settings').get('menu')
+                    }));
+                    const saved=requests.orders.result, meta=requests.settings.result;
+                    if(saved?.state?.categories?.meal?.rows&&saved.state.categories.drink?.rows&&Array.isArray(saved.state.people)&&Array.isArray(saved.state.tokens)){
+                        state=saved.state;savedDraft=saved.draft;seq=Math.max(0,...state.tokens.map(t=>Number(t.selOrder)||0));
+                    }
+                    menus=requests.menus.result;
+                    savedMenus=new Map(menus.map(m=>[m.id,menuSignature(m)]));
+                    savedSettings=meta?JSON.stringify(meta):null;
+                    const rank=new Map((meta?.order||[]).map((id,i)=>[id,i]));
+                    menus.sort((a,b)=>(rank.get(a.id)??999999)-(rank.get(b.id)??999999));
+                    menuSerial=meta?.serial||0;
+                    if(meta?.geometry)for(const k of ['left','top','width','height'])if(typeof meta.geometry[k]==='string')win.style[k]=meta.geometry[k];
+                }catch(e){notify('無法讀取本機資料，請檢查瀏覽器儲存權限','error');}
+                if(!menus.length)menus.push(blankMenu());
+                menuLoaded=true;
+                // Restore selection without modifying the clipboard data schema.
+                const meta=savedSettings?JSON.parse(savedSettings):null;
+                selectMenu(menus.find(m=>m.id===meta?.active)?.id||menus[0].id);
+                renderAll();if(!state.parsed&&typeof savedDraft==='string')$('#rawText').value=savedDraft;
+                lastOrder=orderData();storageReady=true;document.body.inert=false;
+                queueMenu(saveMenus);
+            }
+            $('#clearDataBtn').onclick=async()=>{
+                if(clearing||!confirm('確定清除全部訂單、收款紀錄及菜單圖片？此操作無法復原。'))return;
+                clearing=true;generation++;document.activeElement?.blur();document.body.inert=true;
+                hideMenuContext();cancelLongPress();
+                try{
+                    await Promise.all([orderQueue,menuAddQueue]);
+                    await transact(['orders','menus','settings'],'readwrite',tx=>{for(const name of ['orders','menus','settings'])tx.objectStore(name).clear();});
+                    savedMenus.clear();savedSettings=null;pendingOrder=null;
+                    stopMenuSnap();win.hidden=true;for(const k of ['left','top','width','height'])win.style.removeProperty(k);
+                    state=fresh();undo=[];redo=[];seq=0;menus=[blankMenu()];menuSerial=0;selectMenu(menus[0].id);
+                    renderAll();$('#rawText').value='';for(const id of ['quickDept','quickName','quickItems','addOrdersText','pasteBackupText']){const el=$('#'+id);if(el)el.value='';}
+                    lastOrder=orderData();notify('已清除全部資料');
+                }catch(e){notify('清除本機資料失敗，請重試','error');}
+                finally{clearing=false;document.body.inert=false;}
+            };
+            initializeStorage();
         })();
     </script>
 </body>
