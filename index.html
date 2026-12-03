@@ -2081,7 +2081,7 @@
                 <p>按上方「菜單圖片」開啟或收起浮動視窗，開啟時仍可操作原本的點餐頁面。複製圖片後可在視窗開啟時按 Ctrl＋V，或按「貼上圖片」、「選擇圖片」，也可將圖片拖放至圖片區域。支援多張圖片；上方「＋」可選擇圖片新增菜單。</p>
                 <h3>菜單分頁與視窗操作</h3>
                 <p>單擊分頁切換圖片，雙擊分頁名稱可改名，按 Enter 或點擊其他地方確認，按 Esc 取消；名稱留空時保留原名稱。分頁右側的小 × 會直接刪除該菜單，不另行確認；刪除最後一頁時會建立空白分頁。視窗最右側的大 × 僅關閉視窗，不刪除圖片。</p>
-                <p>使用滑鼠滾輪或圖片工具列的 ＋／− 放大、縮小圖片；放大後按住圖片拖曳可查看不同區域。「符合視窗」可恢復完整圖片。拖曳視窗頂部空白處可移動視窗，拖曳四邊或四角可調整視窗大小。</p>
+                <p>使用滑鼠滾輪、手機雙指張開／捏合，或圖片工具列的 ＋／− 放大、縮小圖片；手機放開其中一指後可接續單指拖曳。放大後按住圖片拖曳可查看不同區域。「符合視窗」可恢復完整圖片。拖曳視窗頂部空白處可移動視窗，拖曳四邊或四角可調整視窗大小。</p>
                 <h3>本機自動儲存與清除資料</h3>
                 <p>訂單、接龍文字、收款及找零狀態和菜單圖片均自動儲存在目前瀏覽器。重新整理或重開頁面會嘗試還原資料，復原與重做紀錄不跨重整保留。清除瀏覽器網站資料、切換瀏覽器或使用不同來源網址可能無法取回原資料。</p>
                 <p>按上方「清除資料」並確認後，將清空全部訂單、收款紀錄、菜單圖片及復原／重做紀錄，<strong>無法復原</strong>。</p>
@@ -3764,15 +3764,33 @@
             image.onload=drawImage; new ResizeObserver(drawImage).observe(canvas);
             function openMenu(){win.hidden=false; clampWindow(); drawImage(); canvas.focus({preventScroll:true});}
             $('#menuBtn').onclick=()=>{if(win.hidden)openMenu();else closeMenu();}; $('#menuClose').onclick=closeMenu;
-            function closeMenu(){if(menuNameEdit)menuNameEdit.finish(false);win.hidden=true;}
+            function closeMenu(){menuTouches.clear();canvas.classList.remove('panning');if(menuNameEdit)menuNameEdit.finish(false);win.hidden=true;}
             function clampWindow(){const r=win.getBoundingClientRect(); if(!r.width)return; win.style.width=Math.min(r.width,innerWidth-8)+'px';win.style.height=Math.min(r.height,innerHeight-8)+'px';win.style.left=Math.max(4,Math.min(r.left,innerWidth-win.offsetWidth-4))+'px';win.style.top=Math.max(4,Math.min(r.top,innerHeight-win.offsetHeight-4))+'px';}
             window.addEventListener('resize',()=>{if(!win.hidden)clampWindow();});
             function changeZoom(next,x=canvas.clientWidth/2,y=canvas.clientHeight/2){if(!menus.find(m=>m.id===activeMenu)?.blob)return; const old=zoom;zoom=Math.max(1,Math.min(12,next)); const dx=x-canvas.clientWidth/2,dy=y-canvas.clientHeight/2;panX=dx-(dx-panX)*zoom/old;panY=dy-(dy-panY)*zoom/old;drawImage();}
             $('#menuPlus').onclick=()=>changeZoom(zoom*1.25);$('#menuMinus').onclick=()=>changeZoom(zoom/1.25);$('#menuFit').onclick=()=>{zoom=1;panX=panY=0;drawImage();};
             canvas.addEventListener('wheel',e=>{if(!activeMenu)return;e.preventDefault();const r=canvas.getBoundingClientRect();changeZoom(zoom*Math.exp(-e.deltaY*.002),e.clientX-r.left,e.clientY-r.top);},{passive:false});
-            function beginGesture(e,type,edge=''){if(e.button!==0||gesture)return;const r=win.getBoundingClientRect();gesture={id:e.pointerId,type,edge,x:e.clientX,y:e.clientY,left:r.left,top:r.top,w:r.width,h:r.height,px:panX,py:panY};e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();if(type==='pan')canvas.classList.add('panning');}
+            function beginGesture(e,type,edge=''){if(e.button!==0||gesture||menuTouches.size)return;const r=win.getBoundingClientRect();gesture={id:e.pointerId,type,edge,x:e.clientX,y:e.clientY,left:r.left,top:r.top,w:r.width,h:r.height,px:panX,py:panY};e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();if(type==='pan')canvas.classList.add('panning');}
             $('#menuTitle').addEventListener('pointerdown',e=>{if(!e.target.closest('button,#menuTabs'))beginGesture(e,'move');});
-            canvas.addEventListener('pointerdown',e=>{if(menus.find(m=>m.id===activeMenu)?.blob)beginGesture(e,'pan');});
+            // 觸控圖片：單指平移、雙指以中心點縮放；與桌面滑鼠手勢分開。
+            const menuTouches=new Map();
+            function touchFrame(){const a=[...menuTouches.values()];if(a.length<2)return a[0]?{x:a[0].x,y:a[0].y,d:0}:null;return {x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};}
+            canvas.addEventListener('pointerdown',e=>{
+                if(!menus.find(m=>m.id===activeMenu)?.blob)return;
+                if(e.pointerType!=='touch'){if(!menuTouches.size)beginGesture(e,'pan');return;}
+                if(gesture||menuTouches.size>=2)return;
+                e.preventDefault();menuTouches.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture(e.pointerId);canvas.classList.add('panning');
+            });
+            canvas.addEventListener('pointermove',e=>{
+                if(!menuTouches.has(e.pointerId))return;
+                e.preventDefault();const before=touchFrame();menuTouches.set(e.pointerId,{x:e.clientX,y:e.clientY});const after=touchFrame();
+                if(!before||!after)return;
+                const old=zoom;if(before.d>0&&after.d>0)zoom=Math.max(1,Math.min(12,old*after.d/before.d));
+                const r=canvas.getBoundingClientRect(),cx=r.left+canvas.clientWidth/2,cy=r.top+canvas.clientHeight/2;
+                panX=after.x-cx-(before.x-cx-panX)*zoom/old;panY=after.y-cy-(before.y-cy-panY)*zoom/old;drawImage();
+            });
+            for(const ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,e=>{if(menuTouches.delete(e.pointerId)&&!menuTouches.size)canvas.classList.remove('panning');});
+
             win.querySelectorAll('.menu-edge').forEach(el=>el.addEventListener('pointerdown',e=>beginGesture(e,'resize',el.dataset.edge)));
             win.addEventListener('pointermove',e=>{const g=gesture;if(!g||g.id!==e.pointerId)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
                 if(g.type==='pan'){panX=g.px+dx;panY=g.py+dy;drawImage();return;}
