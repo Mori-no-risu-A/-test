@@ -1859,7 +1859,7 @@
         #clearDataBtn { color:#ad3944; border-color:#e5b5bb; }
         #menuWindow[hidden] { display:none!important; }
         #menuWindow { position:fixed; z-index:15000; top:85px; left:35px; width: min(540px, 90vw); height:min(620px, 78dvh); min-width:260px; min-height:210px; background:#fff; border:1px solid #a9bfd0; border-radius:10px; box-shadow:0 9px 35px #152b4950; display:flex; flex-direction:column; }
-        #menuTitle { display:flex; align-items:center; gap:5px; padding:7px 9px; background:#e3ebf3; border-bottom:1px solid #cad6e2; border-radius:10px 10px 0 0; cursor:move; touch-action:none; user-select:none; min-width:0; }
+        #menuTitle { flex:none; display:flex; align-items:center; gap:5px; padding:7px 9px; background:#e3ebf3; border-bottom:1px solid #cad6e2; border-radius:10px 10px 0 0; cursor:move; touch-action:none; user-select:none; min-width:0; }
         #menuTabs { display:flex; gap:4px; overflow:auto; max-width:65%; scrollbar-width:thin; cursor:default; }
         #menuTabs button { white-space:nowrap; flex:none; }
         #menuTabs .menu-name-edit { flex:none; min-width:64px; max-width:220px; height:27px; padding:3px 7px; font:inherit; font-size:12px; border:1px solid #1680c3; border-radius:5px; background:#fff; color:#233044; outline:none; cursor:text; user-select:text; touch-action:auto; }
@@ -2112,7 +2112,7 @@
                 <h3>菜單圖片</h3>
                 <p>按上方「菜單圖片」開啟或收起浮動視窗，開啟時仍可操作原本的點餐頁面。複製圖片後可在視窗開啟時按 Ctrl＋V，或按「貼上圖片」、「選擇圖片」，也可將圖片拖放至圖片區域。支援多張圖片；上方「＋」建立空白分頁。初始保留一個「新菜單」空白分頁。貼上、選擇及拖放圖片皆作用於目前分頁：空白時填入，已有圖片時直接取代。貼上與選擇圖片按鈕只在空白畫面顯示；在圖片區按右鍵或手機長按，可貼上、選擇或移除圖片，移除圖片不刪除分頁。</p>
                 <h3>菜單分頁與視窗操作</h3>
-                <p>單擊分頁切換圖片，雙擊分頁名稱可改名，按 Enter 或點擊其他地方確認，按 Esc 取消；名稱留空時保留原名稱。分頁右側的小 × 會直接刪除該菜單，不另行確認；刪除最後一頁時建立「新菜單」並重置編號。拖曳分頁名稱可調整順序；拖曳上方灰藍色分頁列的空白處可移動視窗；首次加入圖片時按遞增編號命名，已自訂名稱則保留，刪除或排序不改變其他名稱。視窗最右側的 − 用於最小化視窗，不刪除圖片；再次按上方「菜單圖片」可恢復視窗，保留分頁、位置、尺寸及圖片縮放狀態。</p>
+                <p>單擊分頁切換圖片，雙擊分頁名稱可改名，按 Enter 或點擊其他地方確認，按 Esc 取消；名稱留空時保留原名稱。分頁右側的小 × 會直接刪除該菜單，不另行確認；刪除最後一頁時建立「新菜單」並重置編號。拖曳分頁名稱可調整順序；拖曳上方灰藍色分頁列的空白處可移動視窗；首次加入圖片時按遞增編號命名，已自訂名稱則保留，刪除或排序不改變其他名稱。視窗可移出畫面左右及下方，但分頁列的高度須完整可見，左右至少保留約兩倍分頁列高度。視窗最右側的 − 用於最小化視窗，不刪除圖片；再次按上方「菜單圖片」可恢復視窗，保留分頁、位置、尺寸及圖片縮放狀態。雙擊主工具列的「菜單圖片」可將視窗移回畫面中央。</p>
                 <p>使用滑鼠滾輪、手機雙指張開／捏合，或圖片右下角的 ＋／− 放大、縮小圖片；手機放開其中一指後可接續單指拖曳。放大後按住圖片拖曳可查看不同區域。右下角四角框圖示「符合視窗」可恢復完整圖片。拖曳視窗頂部空白處可移動視窗，拖曳四邊或四角可調整視窗大小。</p>
                 <h3>本機自動儲存與清除資料</h3>
                 <p>訂單、接龍文字、收款及找零狀態和菜單圖片均自動儲存在目前瀏覽器。重新整理或重開頁面會嘗試還原資料，復原與重做紀錄不跨重整保留。清除瀏覽器網站資料、切換瀏覽器或使用不同來源網址可能無法取回原資料。</p>
@@ -3814,9 +3814,34 @@
             }
             image.onload=drawImage; new ResizeObserver(drawImage).observe(canvas);
             function openMenu(){win.hidden=false; clampWindow(); layoutTabs(); revealActiveTab(); drawImage(); canvas.focus({preventScroll:true});}
-            $('#menuBtn').onclick=()=>{if(win.hidden)openMenu();else closeMenu();}; $('#menuClose').onclick=closeMenu;
+            const menuButton=$('#menuBtn');
+            menuButton.title='單擊開啟／最小化；雙擊恢復至畫面中央';
+            let lastMenuClick=0;
+            menuButton.onclick=e=>{
+                const now=performance.now();
+                if(e.detail>=2 || (e.detail!==0 && lastMenuClick && now-lastMenuClick<400)){
+                    lastMenuClick=0; centerMenuWindow(); return;
+                }
+                lastMenuClick=e.detail===0?0:now;
+                if(win.hidden)openMenu();else closeMenu();
+            };
+            $('#menuClose').onclick=()=>{lastMenuClick=0;closeMenu();};
+            function centerMenuWindow(){
+                if(win.hidden)openMenu();
+                const r=win.getBoundingClientRect();
+                positionMenu((innerWidth-r.width)/2,(innerHeight-r.height)/2);
+            }
             function closeMenu(){hideMenuContext();menuTouches.clear();canvas.classList.remove('panning');if(menuNameEdit)menuNameEdit.finish(false);win.hidden=true;}
-            function clampWindow(){const r=win.getBoundingClientRect(); if(!r.width)return; win.style.width=Math.min(r.width,innerWidth-8)+'px';win.style.height=Math.min(r.height,innerHeight-8)+'px';win.style.left=Math.max(4,Math.min(r.left,innerWidth-win.offsetWidth-4))+'px';win.style.top=Math.max(4,Math.min(r.top,innerHeight-win.offsetHeight-4))+'px';}
+            // Only the full height of the tab strip and a horizontal recovery area must remain visible.
+            function positionMenu(left,top){
+                const r=win.getBoundingClientRect(), title=$('#menuTitle');
+                if(!r.width)return;
+                const header=Math.ceil(title.getBoundingClientRect().height+title.getBoundingClientRect().top-r.top);
+                const keep=Math.min(r.width,innerWidth,header*2);
+                win.style.left=Math.max(keep-r.width,Math.min(innerWidth-keep,left))+'px';
+                win.style.top=Math.max(0,Math.min(Math.max(0,innerHeight-header),top))+'px';
+            }
+            function clampWindow(){const r=win.getBoundingClientRect();if(!r.width)return;positionMenu(r.left,r.top);}
             window.addEventListener('resize',()=>{if(!win.hidden)clampWindow();});
             function changeZoom(next,x=canvas.clientWidth/2,y=canvas.clientHeight/2){if(!menus.find(m=>m.id===activeMenu)?.blob)return; const old=zoom;zoom=Math.max(1,Math.min(12,next)); const dx=x-canvas.clientWidth/2,dy=y-canvas.clientHeight/2;panX=dx-(dx-panX)*zoom/old;panY=dy-(dy-panY)*zoom/old;drawImage();}
             $('#menuPlus').onclick=()=>changeZoom(zoom*1.25);$('#menuMinus').onclick=()=>changeZoom(zoom/1.25);$('#menuFit').onclick=()=>{zoom=1;panX=panY=0;drawImage();};
@@ -3845,11 +3870,12 @@
             win.querySelectorAll('.menu-edge').forEach(el=>el.addEventListener('pointerdown',e=>beginGesture(e,'resize',el.dataset.edge)));
             win.addEventListener('pointermove',e=>{const g=gesture;if(!g||g.id!==e.pointerId)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
                 if(g.type==='pan'){panX=g.px+dx;panY=g.py+dy;drawImage();return;}
-                if(g.type==='move'){win.style.left=Math.max(4,Math.min(innerWidth-g.w-4,g.left+dx))+'px';win.style.top=Math.max(4,Math.min(innerHeight-g.h-4,g.top+dy))+'px';return;}
+                if(g.type==='move'){positionMenu(g.left+dx,g.top+dy);return;}
                 let l=g.left,t=g.top,r=g.left+g.w,b=g.top+g.h;const minW=Math.min(260,innerWidth-8),minH=Math.min(210,innerHeight-8);
-                if(g.edge.includes('w'))l=Math.max(4,Math.min(r-minW,l+dx));if(g.edge.includes('e'))r=Math.min(innerWidth-4,Math.max(l+minW,r+dx));
-                if(g.edge.includes('n'))t=Math.max(4,Math.min(b-minH,t+dy));if(g.edge.includes('s'))b=Math.min(innerHeight-4,Math.max(t+minH,b+dy));
+                if(g.edge.includes('w'))l=Math.min(r-minW,l+dx);if(g.edge.includes('e'))r=Math.max(l+minW,r+dx);
+                if(g.edge.includes('n'))t=Math.max(0,Math.min(b-minH,t+dy));if(g.edge.includes('s'))b=Math.max(t+minH,b+dy);
                 Object.assign(win.style,{left:l+'px',top:t+'px',width:r-l+'px',height:b-t+'px'});
+                positionMenu(l,t);
             });
             for(const ev of ['pointerup','pointercancel','lostpointercapture'])win.addEventListener(ev,e=>{if(gesture?.id===e.pointerId){gesture=null;canvas.classList.remove('panning');}});
             let menuAddQueue=Promise.resolve();
