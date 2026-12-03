@@ -759,7 +759,7 @@
             position: fixed;
             right: 20px;
             bottom: 20px;
-            z-index: 10001;
+            z-index: 21000;
             max-width: 390px;
             display: grid;
             gap: 8px;
@@ -1721,12 +1721,24 @@
 
         .dept-box .dept-arrow {
             position: absolute;
-            right: 2px;
-            top: 2px;
-            bottom: 2px;
+            z-index: 2;
+            right: 1px;
+            top: 1px;
+            bottom: 1px;
+            width: 21px;
             border: 0;
+            padding: 0;
             background: transparent;
             color: #486079;
+            display: grid;
+            place-items: center;
+        }
+
+        .dept-box .dept-arrow svg {
+            display: block;
+            width: 12px;
+            height: 12px;
+            pointer-events: none;
         }
 
         .dept-options {
@@ -1829,6 +1841,16 @@
             -webkit-appearance: none;
             margin: 0;
         }
+    
+        /* 實收快捷金額：保留數字輸入及浮動下拉選單。 */
+        .personal-entry .personal-received-wrap { position: relative; isolation: isolate; }
+        .personal-entry .personal-received-wrap .field { padding-right: 23px; }
+        .received-arrow { position:absolute; z-index:2; right:1px; top:1px; bottom:1px; width:21px; border:0; padding:0; background:transparent; color:#486079; display:grid; place-items:center; opacity:1; visibility:visible; }
+        .received-arrow svg { display:block; width:12px; height:12px; pointer-events:none; }
+        .received-arrow:disabled { opacity:.45; }
+        .received-arrow:disabled { cursor:not-allowed; }
+        #receivedOptions { min-width:0; }
+        #receivedOptions button { text-align:right; padding:7px 12px; }
     </style>
 </head>
 
@@ -1906,8 +1928,8 @@
                         <div id="quickAddArea">
                             <form class="quick-add" id="quickAddForm">
                                 <button class="quick-plus" type="submit" title="確認加單" aria-label="確認加單"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8H15 M8 1V15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" shape-rendering="crispEdges"/></svg></button>
-                                <div class="dept-box"><input class="field" id="quickDept" placeholder="科別" aria-label="科別" autocomplete="off" required><button type="button" class="dept-arrow" id="deptArrow" aria-label="選擇科別" aria-expanded="false">▼</button><div class="dept-options" id="deptOptions" hidden></div></div>
-                                <div class="dept-box name-box" id="nameBox"><input class="field" id="quickName" placeholder="姓名" aria-label="姓名" autocomplete="off" required><button type="button" class="dept-arrow" id="nameArrow" aria-label="選擇姓名" aria-expanded="false" hidden>▼</button><div class="dept-options" id="nameOptions" hidden></div></div>
+                                <div class="dept-box"><input class="field" id="quickDept" placeholder="科別" aria-label="科別" autocomplete="off"><button type="button" class="dept-arrow" id="deptArrow" aria-label="選擇科別" aria-expanded="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 3.5 H11 L6 9 Z" fill="currentColor"/></svg></button><div class="dept-options" id="deptOptions" hidden></div></div>
+                                <div class="dept-box name-box" id="nameBox"><input class="field" id="quickName" placeholder="姓名" aria-label="姓名" autocomplete="off"><button type="button" class="dept-arrow" id="nameArrow" aria-label="選擇姓名" aria-expanded="false" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 3.5 H11 L6 9 Z" fill="currentColor"/></svg></button><div class="dept-options" id="nameOptions" hidden></div></div>
                                 <input class="field quick-items" id="quickItems" placeholder="品項及金額" aria-label="品項及金額" required>
                             </form>
                         </div>
@@ -2011,7 +2033,7 @@
                 <h3>批次加單</h3>
                 <p>按上方「＋ 批次加單」，僅貼上本次新增的接龍文字。確認後會附加至原始文字末端，並更新物件清單與個人金額，保留原有資料及處理狀態。</p>
                 <h3>單獨加單</h3>
-                <p>在文字內容最下方填寫科別、姓名及品項金額，再按圓形加號。科別與姓名均支援手動輸入，已建立成員表的科別可連動選擇姓名。新增後會自動編號，並保留上次輸入的科別。</p>
+                <p>在文字內容最下方填寫品項及金額，再按圓形加號。科別及姓名可留空；未填科別歸入未分類，未填姓名會在文字內容與個人金額顯示相同的未辨識姓名編號。科別與姓名均支援手動輸入，已建立成員表的科別可連動選擇姓名。新增後會自動編號，並保留上次輸入的科別。</p>
                 <h3>重新貼上／編輯</h3>
                 <p>可修改原始接龍文字。按「確認」將<strong>重新解析整份文字，重建物件及個人金額資料</strong>，原有便當及飲料統計仍保留；按「取消」則返回原有清單，保留原有狀態。</p>
                 <h3>備份與跨裝置傳送</h3>
@@ -2226,12 +2248,45 @@
                 });
             }
 
+            // 空白姓名使用跨科別的唯一編號；原始接龍文字保持不變。
+            function hasMissingName(person) {
+                if (!person || person.issue) return false;
+                return !person.header.replace(/^\s*\d{1,4}(?:[.．、]\s*)?/, '').trim()
+                    .replace(/^[（(][^（）()]+[）)]\s*/, '')
+                    .replace(/[：:]\s*$/, '').trim();
+            }
+            function numberUnknownNames(people, rows) {
+                const byId = new Map(people.map(p => [p.id, p]));
+                const used = new Set();
+                const pending = [];
+                for (const row of rows) {
+                    const missing = hasMissingName(byId.get(row.id));
+                    const match = /^未辨識姓名(\d+)$/.exec(row.name);
+                    if (!missing) {
+                        if (match) used.add(Number(match[1]));
+                    }
+                }
+                for (const row of rows) {
+                    if (!hasMissingName(byId.get(row.id))) continue;
+                    const match = /^未辨識姓名(\d+)$/.exec(row.name);
+                    if (match && Number(match[1]) > 0 && !used.has(Number(match[1]))) used.add(Number(match[1]));
+                    else pending.push(row);
+                }
+                let next = 1;
+                for (const row of pending) {
+                    while (used.has(next)) next++;
+                    row.name = '未辨識姓名' + next;
+                    used.add(next++);
+                }
+            }
+
             function personalAmount(value) {
                 const num = Number(value);
                 return value !== '' && Number.isFinite(num) && num >= 0 ? num : 0;
             }
 
             function renderPersonal() {
+                closeReceivedMenu();
                 const container = $('#personalGroups');
                 container.replaceChildren();
                 const groups = new Map();
@@ -2290,7 +2345,16 @@
                             input.disabled = disabled; input.readOnly = readOnly; input.dataset.personId = person.id; input.dataset.personalField = field;
 
                             input.setAttribute('aria-label', person.name + (field === 'due' ? '應收' : field === 'received' ? '實收' : '找零金額'));
-                            wrap.append(input); return wrap;
+                            wrap.append(input);
+                            if (field === 'received') {
+                                const arrow = document.createElement('button');
+                                arrow.type = 'button'; arrow.className = 'received-arrow'; arrow.innerHTML = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 3.5 H11 L6 9 Z" fill="currentColor"/></svg>';
+                                arrow.disabled = disabled; arrow.setAttribute('aria-label', person.name + '實收快捷金額');
+                                arrow.setAttribute('aria-expanded', 'false'); arrow.setAttribute('aria-controls', 'receivedOptions');
+                                arrow.addEventListener('click', () => openReceivedMenu(input, arrow));
+                                wrap.append(arrow);
+                            }
+                            return wrap;
                         };
                         const dueField = makeField('due', person.amount, !!person.paid);
                         const receivedField = makeField('received', person.received, !!person.paid);
@@ -2384,6 +2448,10 @@
                     const heading = document.createElement('span');
                     heading.className = 'person-head';
                     heading.textContent = p.header || '(無法辨識姓名)：';
+                    if (hasMissingName(p)) {
+                        const row = state.personal.find(r => r.id === p.id);
+                        if (row) heading.textContent = heading.textContent.replace(/[:：]\s*$/, '') + row.name + '：';
+                    }
                     div.append(heading);
                     if (p.issue) {
                         div.classList.add('source-warning');
@@ -2461,6 +2529,7 @@
                 autoSizeNames();
             }
             function renderRows() {
+                closeReceivedMenu();
                 $$('.tab').forEach(b => {
                     const on = b.dataset.tab === state.active;
                     b.classList.toggle('active', on);
@@ -2490,6 +2559,7 @@
                 refreshTotals();
             }
             function renderAll() {
+                numberUnknownNames(state.people, state.personal);
                 renderSource();
                 renderRows();
                 updateUndo();
@@ -2591,7 +2661,7 @@
                 const width = Math.min(Math.max(150,r.width),vw-8);
                 const above = Math.max(0,r.top-4), below = Math.max(0,vh-r.bottom-4);
                 const desired = Math.min(160,box.scrollHeight+2);
-                const up = above >= desired || above >= below;
+                const up = below < desired && (above >= desired || above > below);
                 box.style.width = width+'px';
                 box.style.maxHeight = Math.min(160,up?above:below)+'px';
                 box.style.left = Math.max(4,Math.min(r.left,vw-width-4))+'px';
@@ -2644,11 +2714,11 @@
             $('#quickAddForm').onsubmit = e => {
                 e.preventDefault();
                 const d=$('#quickDept').value.trim(), name=$('#quickName').value.trim(), items=$('#quickItems').value.trim();
-                if (!d || !name || !items || /[()（）:：\r\n]/.test(d) || /[:：\r\n]/.test(name)) { notify('請填寫有效的科別、姓名及品項', 'error'); return; }
+                if (!items || /[()（）:：\r\n]/.test(d) || /[:：\r\n]/.test(name)) { notify('請填寫品項，並確認科別及姓名格式', 'error'); return; }
                 const n = Math.max(state.people.length, ...state.people.map(p=>Number(p.header.match(/^\s*(\d+)/)?.[1])||0)) + 1;
                 const match = items.match(/(\d+(?:\.\d+)?(?:\s*[+＋]\s*\d+(?:\.\d+)?)+)\s*[=＝]\s*(\d+(?:\.\d+)?)\s*$/);
                 if (match && Math.abs(match[1].split(/[+＋]/).reduce((a,b)=>a+Number(b),0)-Number(match[2]))>1e-8 && !confirm('品項金額加總與填寫的合計不符，仍要保留原文加入嗎？')) return;
-                if (appendOrders(`${n}.(${d})${name}:${items}`)) { $('#quickName').value=''; $('#quickItems').value=''; closeDept(); closeNames(); }
+                if (appendOrders(`${n}.${d ? `(${d})` : ""}${name}:${items}`)) { $('#quickName').value=''; $('#quickItems').value=''; closeDept(); closeNames(); }
             };
             $('#parseBtn').onclick = () => {
                 const raw = $('#rawText').value;
@@ -2900,6 +2970,61 @@
             orderArea.addEventListener('pointerup', endRowDrag);
             orderArea.addEventListener('pointercancel', endRowDrag);
             orderArea.addEventListener('lostpointercapture', endRowDrag);
+            // 實收快捷金額選單與原本科別選單同樣浮在 body，避免捲動容器裁切。
+            const receivedMenu = document.createElement('div');
+            receivedMenu.id = 'receivedOptions'; receivedMenu.className = 'dept-options'; receivedMenu.hidden = true;
+            document.body.append(receivedMenu);
+            let receivedAnchor = null, receivedArrow = null;
+            function receivedChoices(amount) {
+                const values = new Set([100, 500, 1000]);
+                if (amount !== '' && amount != null && Number.isFinite(Number(amount)) && Number(amount) > 0) {
+                    for (const unit of [10, 50, 100]) values.add(Math.ceil(Number(amount) / unit) * unit);
+                }
+                return [...values].sort((a,b) => a-b);
+            }
+            function closeReceivedMenu() {
+                receivedMenu.hidden = true;
+                if (receivedArrow) receivedArrow.setAttribute('aria-expanded','false');
+                receivedAnchor = receivedArrow = null;
+            }
+            function positionReceivedMenu() {
+                if (receivedMenu.hidden || !receivedAnchor) return;
+                const r = receivedAnchor.getBoundingClientRect(), clip = $('#personalScroll').getBoundingClientRect();
+                const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+                if (!receivedAnchor.isConnected || !receivedAnchor.getClientRects().length || r.bottom <= Math.max(0,clip.top) || r.top >= Math.min(vh,clip.bottom) || r.right <= Math.max(0,clip.left) || r.left >= Math.min(vw,clip.right)) { closeReceivedMenu(); return; }
+                const width = Math.min(Math.max(90,r.width),vw-8);
+                const above = Math.max(0,r.top-4), below = Math.max(0,vh-r.bottom-4);
+                const desired = Math.min(160,receivedMenu.scrollHeight+2);
+                const up = below < desired && (above >= desired || above > below);
+                receivedMenu.style.width = width+'px';
+                receivedMenu.style.maxHeight = Math.min(160,up?above:below)+'px';
+                receivedMenu.style.left = Math.max(4,Math.min(r.left,vw-width-4))+'px';
+                receivedMenu.style.top = (up ? r.top-receivedMenu.getBoundingClientRect().height : r.bottom)+'px';
+            }
+            function openReceivedMenu(input, arrow) {
+                if (receivedAnchor === input) { closeReceivedMenu(); return; }
+                closeReceivedMenu();
+                const person = state.personal.find(p => p.id === input.dataset.personId);
+                if (!person || person.paid || input.disabled) return;
+                receivedAnchor = input; receivedArrow = arrow; receivedMenu.replaceChildren();
+                for (const value of receivedChoices(person.amount)) {
+                    const button = document.createElement('button'); button.type = 'button'; button.textContent = String(value);
+                    button.onclick = () => {
+                        if (person.paid || !input.isConnected) { closeReceivedMenu(); return; }
+                        const before = snapshot();
+                        person.received = String(value); input.value = String(value);
+                        refreshPersonalTotals(); pushHistory(before); closeReceivedMenu();
+                    };
+                    receivedMenu.append(button);
+                }
+                receivedMenu.hidden = false; arrow.setAttribute('aria-expanded','true'); positionReceivedMenu();
+            }
+            document.addEventListener('click', e => { if (!e.target.closest('#receivedOptions, .received-arrow')) closeReceivedMenu(); });
+            document.addEventListener('keydown', e => { if (e.key === 'Escape') closeReceivedMenu(); });
+            document.addEventListener('scroll', e => { if (!e.target.closest || !e.target.closest('#receivedOptions')) positionReceivedMenu(); }, true);
+            window.addEventListener('resize', positionReceivedMenu);
+            if (window.visualViewport) window.visualViewport.addEventListener('resize', positionReceivedMenu);
+            new MutationObserver(positionReceivedMenu).observe($('#mainView'), {attributes:true, attributeFilter:['data-mobile-view']});
             const editBefore = new WeakMap();
             // 個人收款：所有總額皆由各人的目前狀態重新計算，避免反覆切換造成重複加減。
             $('#personalGroups').addEventListener('click', e => {
