@@ -1873,6 +1873,10 @@
         #menuAdd:hover { background:#e5f4fe; border-color:#9ed2f0; color:#1680c3; }
         #menuClose { display:grid; place-items:center; flex:none; width:30px; height:30px; padding:0; }
         #menuClose .menu-cross-icon { width:16px; height:16px; }
+        #menuClose { touch-action:none; }
+        #nameOptions .name-option { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+        #nameOptions .name-dept-hint { color:#778597; font-size:11px; white-space:nowrap; }
+        #nameOptions .name-key-active { background:#e8f5ff; }
         #menuClose:hover { background:#e5f4fe; border-color:#9ed2f0; color:#1680c3; }
         #menuTabs .active { background:#d5ecfc; border-color:#1680c3; color:#147bb7; }
         #menuTitle .menu-spacer { flex:1 1 0; min-width:8px; align-self:stretch; }
@@ -2093,10 +2097,10 @@
                 <h3>個人金額</h3>
                 <p>預設以冒號後最後一個純數字區塊作為應收金額，請確認是否正確。個人應收與便當、飲料統計分開計算。確認收款時，實收若留空則自動填入應收金額；合計實收會扣除已返還的找零。</p>
                 <h3>加單與重新編輯</h3>
-                <p>「批次加單」及下方圓形加號可新增訂單並保留原有資料。重新編輯接龍文字並確認，會重建物件及個人金額，但保留便當、飲料統計。</p>
+                <p>「批次加單」及下方圓形加號可新增訂單並保留原有資料。輸入姓名可搜尋名單，未指定科名時選取姓名會自動帶入科名。重新編輯接龍文字並確認，會重建物件及個人金額，但保留便當、飲料統計。</p>
                 <h3>菜單圖片</h3>
                 <p>按 Ctrl＋V 或拖放圖片，可加入或取代目前分頁的圖片。右鍵點擊圖片（手機長按）可取代或移除圖片。雙擊分頁名稱可改名。</p>
-                <p>滑鼠滾輪或手機雙指可縮放圖片；拖曳圖片可查看不同區域。右下角四角框圖示可恢復完整圖片。拖曳分頁列空白處可移動視窗，拖曳視窗邊緣可調整大小。雙擊主工具列的「菜單圖片」可將視窗移回中央。</p>
+                <p>滑鼠滾輪或手機雙指可縮放圖片；拖曳圖片可查看不同區域。右下角四角框圖示可恢復完整圖片。拖曳分頁列空白處或最小化按鈕可移動視窗，拖曳視窗邊緣可調整大小。雙擊主工具列的「菜單圖片」可將視窗移回中央。</p>
                 <h3>自動儲存與備份</h3>
                 <p>資料自動儲存在目前瀏覽器，重新整理後仍會保留。清除瀏覽器網站資料可能造成資料遺失。「複製到剪貼簿」可備份或跨裝置傳送訂單，再以「從剪貼簿貼上」還原；<strong>不包含菜單圖片及本機設定</strong>。</p>
                 <p>「清除資料」會清空訂單、菜單圖片及本機設定，<strong>無法復原</strong>。</p>
@@ -2775,7 +2779,8 @@
             };
             function currentMembers() {
                 const d = $('#quickDept').value.trim().normalize('NFKC').replace(/\s+/g,'');
-                return Object.hasOwn(memberRoster,d) ? memberRoster[d] : [];
+                return Object.entries(memberRoster).filter(([dept]) => !d || dept === d)
+                    .flatMap(([dept,names]) => names.map(name => ({dept,name})));
             }
             // 選單移至 body，避免被來源清單的 overflow 裁切。
             for (const id of ['deptOptions', 'nameOptions']) document.body.append($('#'+id));
@@ -2806,24 +2811,49 @@
                 if (!e.target.closest || !e.target.closest('.dept-options')) positionQuickMenus();
             }, true);
             if (window.visualViewport) window.visualViewport.addEventListener('resize', positionQuickMenus);
-            function closeNames() { $('#nameOptions').hidden=true; $('#nameArrow').setAttribute('aria-expanded','false'); }
+            let nameCursor = -1;
+            function closeNames() { $('#nameOptions').hidden=true; $('#nameArrow').setAttribute('aria-expanded','false'); nameCursor=-1; }
             function updateNames() {
                 closeNames();
                 const members=currentMembers();
                 $('#nameArrow').hidden=!members.length;
                 $('#nameBox').classList.toggle('has-members',!!members.length);
             }
-            $('#quickDept').addEventListener('input', updateNames);
-            $('#nameArrow').onclick = () => {
-                const box=$('#nameOptions');
-                if (!box.hidden) { closeNames(); return; }
-                closeDept(); box.replaceChildren();
-                for (const name of currentMembers()) {
-                    const b=document.createElement('button'); b.type='button'; b.textContent=name;
-                    b.onclick=()=>{ $('#quickName').value=name; closeNames(); $('#quickItems').focus(); }; box.append(b);
+            function markNameOption(index) {
+                const options=[...$('#nameOptions').querySelectorAll('button')];
+                if(!options.length)return;
+                nameCursor=(index+options.length)%options.length;
+                options.forEach((b,i)=>b.classList.toggle('name-key-active',i===nameCursor));
+                options[nameCursor].scrollIntoView({block:'nearest'});
+            }
+            function showNames() {
+                const box=$('#nameOptions'), query=$('#quickName').value.trim().normalize('NFKC');
+                const showDept=!$('#quickDept').value.trim();
+                const matches=currentMembers().filter(p=>p.name.normalize('NFKC').includes(query));
+                closeDept(); box.replaceChildren(); nameCursor=-1;
+                if(!matches.length){closeNames();return;}
+                for (const {name,dept} of matches) {
+                    const b=document.createElement('button'); b.type='button'; b.className='name-option';
+                    const label=document.createElement('span');label.textContent=name;b.append(label);
+                    if(showDept){const hint=document.createElement('span');hint.className='name-dept-hint';hint.textContent=dept;b.append(hint);}
+                    b.onclick=()=>{ $('#quickName').value=name; if(showDept)$('#quickDept').value=dept; updateNames(); $('#quickItems').focus(); }; box.append(b);
                 }
-                if (box.childElementCount) { box.hidden=false; $('#nameArrow').setAttribute('aria-expanded','true'); positionQuickMenus(); }
-            };
+                box.hidden=false; $('#nameArrow').setAttribute('aria-expanded','true'); box.scrollTop=0;positionQuickMenus();
+            }
+            $('#quickDept').addEventListener('input', updateNames);
+            $('#quickName').addEventListener('input', e=>{if(!e.isComposing)showNames();});
+            $('#quickName').addEventListener('compositionend',showNames);
+            $('#nameArrow').onclick = () => { if(!$('#nameOptions').hidden)closeNames();else showNames(); };
+            $('#quickName').addEventListener('keydown',e=>{
+                if(e.isComposing||e.keyCode===229)return;
+                if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+                    if($('#nameOptions').hidden)showNames();
+                    if($('#nameOptions').hidden)return;
+                    e.preventDefault();markNameOption(nameCursor<0?(e.key==='ArrowDown'?0:$('#nameOptions').childElementCount-1):nameCursor+(e.key==='ArrowDown'?1:-1));
+                }else if(e.key==='Enter'&&!$('#nameOptions').hidden&&nameCursor>=0){
+                    e.preventDefault();$('#nameOptions').children[nameCursor]?.click();
+                }else if(e.key==='Escape')closeNames();
+            });
             document.addEventListener('keydown', e => { if(e.key === 'Escape') { closeAddOrders(); closeDept(); closeNames(); } });
             function closeDept() { $('#deptOptions').hidden = true; $('#deptArrow').setAttribute('aria-expanded','false'); }
             $('#deptArrow').onclick = () => {
@@ -3823,7 +3853,7 @@
                 lastMenuClick=e.detail===0?0:now;
                 if(win.hidden)openMenu();else closeMenu();
             };
-            $('#menuClose').onclick=()=>{lastMenuClick=0;closeMenu();};
+            $('#menuClose').onclick=e=>{if(e.detail===0&&!gesture){lastMenuClick=0;closeMenu();}};
             function centerMenuWindow(){
                 if(win.hidden)openMenu();
                 stopMenuSnap();
@@ -3864,6 +3894,7 @@
             canvas.addEventListener('wheel',e=>{if(!activeMenu)return;e.preventDefault();const r=canvas.getBoundingClientRect();changeZoom(zoom*Math.exp(-e.deltaY*.002),e.clientX-r.left,e.clientY-r.top);},{passive:false});
             function beginGesture(e,type,edge=''){if(e.button!==0||gesture||menuTouches.size)return;stopMenuSnap();const r=win.getBoundingClientRect();gesture={id:e.pointerId,type,edge,x:e.clientX,y:e.clientY,left:r.left,top:r.top,w:r.width,h:r.height,px:panX,py:panY};e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();if(type==='pan')canvas.classList.add('panning');}
             $('#menuTitle').addEventListener('pointerdown',e=>{if(!e.target.closest('button,#menuTabs'))beginGesture(e,'move');});
+            $('#menuClose').addEventListener('pointerdown',e=>beginGesture(e,'minimize'));
             // 觸控圖片：單指平移、雙指以中心點縮放；與桌面滑鼠手勢分開。
             const menuTouches=new Map();
             function touchFrame(){const a=[...menuTouches.values()];if(a.length<2)return a[0]?{x:a[0].x,y:a[0].y,d:0}:null;return {x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};}
@@ -3886,6 +3917,7 @@
             win.querySelectorAll('.menu-edge').forEach(el=>el.addEventListener('pointerdown',e=>beginGesture(e,'resize',el.dataset.edge)));
             win.addEventListener('pointermove',e=>{const g=gesture;if(!g||g.id!==e.pointerId)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
                 if(g.type==='pan'){panX=g.px+dx;panY=g.py+dy;drawImage();return;}
+                if(g.type==='minimize'){if(Math.hypot(dx,dy)<7)return;g.type='move';}
                 if(g.type==='move'){win.style.left=(g.left+dx)+'px';win.style.top=(g.top+dy)+'px';return;}
                 let l=g.left,t=g.top,r=g.left+g.w,b=g.top+g.h;const minW=Math.min(260,innerWidth-8),minH=Math.min(210,innerHeight-8);
                 if(g.edge.includes('w'))l=Math.min(r-minW,l+dx);if(g.edge.includes('e'))r=Math.max(l+minW,r+dx);
@@ -3893,7 +3925,7 @@
                 Object.assign(win.style,{left:l+'px',top:t+'px',width:r-l+'px',height:b-t+'px'});
                 positionMenu(l,t);
             });
-            for(const ev of ['pointerup','pointercancel','lostpointercapture'])win.addEventListener(ev,e=>{if(gesture?.id===e.pointerId){const type=gesture.type;gesture=null;canvas.classList.remove('panning');if(type==='move')snapMenuWindow();if(type!=='pan')queueMenu(saveMenus);}});
+            for(const ev of ['pointerup','pointercancel','lostpointercapture'])win.addEventListener(ev,e=>{if(gesture?.id===e.pointerId){const type=gesture.type;gesture=null;canvas.classList.remove('panning');if(type==='minimize'&&ev==='pointerup'){lastMenuClick=0;closeMenu();return;}if(type==='move'||type==='minimize')snapMenuWindow();if(type!=='pan')queueMenu(saveMenus);}});
             let menuAddQueue=Promise.resolve();
             const blankMenu=()=>({id:Date.now()+'-'+Math.random().toString(36).slice(2),name:'新菜單',blob:null,created:Date.now(),numbered:false,customName:false});
             function menuSignature(m){const {blob,...meta}=m;return {blob,meta:JSON.stringify(meta)};}
@@ -4081,7 +4113,7 @@
                     savedMenus.clear();savedSettings=null;pendingOrder=null;
                     stopMenuSnap();win.hidden=true;for(const k of ['left','top','width','height'])win.style.removeProperty(k);
                     state=fresh();undo=[];redo=[];seq=0;menus=[blankMenu()];menuSerial=0;selectMenu(menus[0].id);
-                    renderAll();$('#rawText').value='';for(const id of ['quickDept','quickName','quickItems','addOrdersText','pasteBackupText']){const el=$('#'+id);if(el)el.value='';}
+                    renderAll();$('#rawText').value='';for(const id of ['quickDept','quickName','quickItems','addOrdersText','pasteBackupText']){const el=$('#'+id);if(el)el.value='';}updateNames();
                     lastOrder=orderData();notify('已清除全部資料');
                 }catch(e){notify('清除本機資料失敗，請重試','error');}
                 finally{clearing=false;document.body.inert=false;}
