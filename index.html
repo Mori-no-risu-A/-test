@@ -1855,6 +1855,41 @@
             border-color: #e1a658;
             background: #fff9ec;
         }
+
+        #clearDataBtn { color:#ad3944; border-color:#e5b5bb; }
+        #menuWindow[hidden] { display:none!important; }
+        #menuWindow { position:fixed; z-index:15000; top:85px; left:35px; width: min(540px, 90vw); height:min(620px, 78dvh); min-width:260px; min-height:210px; background:#fff; border:1px solid #a9bfd0; border-radius:10px; box-shadow:0 9px 35px #152b4950; display:flex; flex-direction:column; }
+        #menuTitle { display:flex; align-items:center; gap:5px; padding:7px 9px; background:#eef5fa; border-radius:10px 10px 0 0; cursor:move; touch-action:none; user-select:none; min-width:0; }
+        #menuTabs { display:flex; gap:4px; overflow:auto; max-width:65%; scrollbar-width:thin; cursor:default; }
+        #menuTabs button { white-space:nowrap; flex:none; }
+        #menuTabs .menu-name-edit { flex:none; min-width:64px; max-width:220px; height:27px; padding:3px 7px; font:inherit; font-size:12px; border:1px solid #1680c3; border-radius:5px; background:#fff; color:#233044; outline:none; cursor:text; user-select:text; touch-action:auto; }
+        #menuTabs .menu-tab-wrap { display:flex; align-items:center; flex:none; border:1px solid #d8e1eb; border-radius:7px; background:#fff; padding-right:3px; }
+        #menuTabs .menu-tab-name { border:0; background:transparent; color:inherit; }
+        #menuTabs .menu-tab-close { border:0; background:transparent; color:#64748b; border-radius:50%; width:16px; height:16px; padding:0; display:grid; place-items:center; flex:none; }
+        #menuTabs .menu-tab-close:hover { background:#ffe4e6; color:#ad3944; }
+        .menu-cross-icon { display:block; width:12px; height:12px; flex:none; pointer-events:none; overflow:visible; }
+        #menuAdd { display:grid; place-items:center; flex:none; color:#64748b; }
+        #menuAdd .menu-cross-icon { transform:rotate(45deg) scale(.85); transform-origin:50% 50%; }
+        #menuAdd:hover { background:#e5f4fe; border-color:#9ed2f0; color:#1680c3; }
+        #menuClose { display:grid; place-items:center; flex:none; width:30px; height:30px; padding:0; }
+        #menuClose .menu-cross-icon { width:16px; height:16px; }
+        #menuTabs .active { background:#d5ecfc; border-color:#1680c3; color:#147bb7; }
+        #menuTitle .menu-spacer { flex:1; min-width:22px; align-self:stretch; }
+        #menuTools { display:flex; flex-wrap:wrap; align-items:center; gap:5px; padding:6px 9px; border-bottom:1px solid #e2e8f0; }
+        #menuCanvas { flex:1; min-height:0; position:relative; overflow:hidden; background:#f1f4f7; touch-action:none; outline:none; }
+        #menuCanvas.has-image { cursor:grab; } #menuCanvas.panning { cursor:move; }
+        #menuImage { position:absolute; left:50%; top:50%; max-width:none; max-height:none; pointer-events:none; user-select:none; transform-origin:center; }
+        #menuEmpty { position:absolute; inset:0; display:grid; place-content:center; text-align:center; color:#64748b; padding:15px; pointer-events:none; }
+        #menuEmpty[hidden], #menuImage[hidden] { display:none; }
+        .menu-edge { position:absolute; touch-action:none; z-index:2; }
+        .menu-edge[data-edge=n],.menu-edge[data-edge=s] { left:8px; right:8px; height:8px; cursor:ns-resize; }
+        .menu-edge[data-edge=n]{top:-4px}.menu-edge[data-edge=s]{bottom:-4px}
+        .menu-edge[data-edge=e],.menu-edge[data-edge=w] { top:8px; bottom:8px; width:8px; cursor:ew-resize; }
+        .menu-edge[data-edge=e]{right:-4px}.menu-edge[data-edge=w]{left:-4px}
+        .menu-edge[data-edge=ne],.menu-edge[data-edge=nw],.menu-edge[data-edge=se],.menu-edge[data-edge=sw]{width:12px;height:12px;}
+        .menu-edge[data-edge=ne]{top:-4px;right:-4px;cursor:nesw-resize}.menu-edge[data-edge=sw]{bottom:-4px;left:-4px;cursor:nesw-resize}
+        .menu-edge[data-edge=nw]{top:-4px;left:-4px;cursor:nwse-resize}.menu-edge[data-edge=se]{bottom:-4px;right:-4px;cursor:nwse-resize}
+        @media(max-width:580px){#menuWindow{left:8px;top:95px;width:calc(100vw - 16px);height:65dvh;min-width:240px;} #menuTitle{padding:8px;} }
     </style>
 </head>
 
@@ -1869,6 +1904,7 @@
             </div>
         </div>
         <div class="actions">
+            <button class="btn" id="menuBtn" type="button">菜單圖片</button>
             <button class="btn" id="helpBtn" type="button" aria-haspopup="dialog">？ 說明</button>
             <button class="btn" id="undoBtn" title="Ctrl+Z">
                 ↶ 復原
@@ -1883,6 +1919,7 @@
             <button class="btn" id="importBtn">
                 從剪貼簿貼上
             </button>
+            <button class="btn" id="clearDataBtn" type="button">清除資料</button>
         </div>
     </header>
     <main class="main" id="mainView" data-mobile-view="source">
@@ -2041,7 +2078,7 @@
                 <h3>重新貼上／編輯</h3>
                 <p>可修改原始接龍文字。按「確認」將<strong>重新解析整份文字，重建物件及個人金額資料</strong>，原有便當及飲料統計仍保留；按「取消」則返回原有清單，保留原有狀態。</p>
                 <h3>備份與跨裝置傳送</h3>
-                <p><strong>重新整理或重開頁面會清空資料，請先備份。</strong>需要保存時，請按「複製到剪貼簿」，將備份文字另行保存。可將備份文字傳送至其他裝置，使用「從剪貼簿貼上」還原資料。</p>
+                <p><strong>重新整理或重開頁面會自動還原本機資料；清除資料會清空訂單與菜單。</strong>需要保存時，請按「複製到剪貼簿」，將備份文字另行保存。可將備份文字傳送至其他裝置，使用「從剪貼簿貼上」還原資料。</p>
             </div>
         </section>
     </div>
@@ -2066,6 +2103,11 @@
     <div id="fixOverlay" class="paste-overlay" hidden><section class="paste-dialog" role="dialog" aria-modal="true" aria-labelledby="fixTitle"><h2 id="fixTitle">修正接龍文字</h2><p>請修正接龍文字的格式，確認科別、姓名及品項的分界。</p><textarea id="fixText"></textarea><div class="paste-actions"><button class="btn" id="fixCancel">取消</button><button class="btn btn-primary" id="fixConfirm">確認修正</button></div></section></div>
     <div aria-live="polite" class="notice-stack" id="notices">
     </div>
+<section id="menuWindow" hidden aria-label="菜單圖片浮動視窗">
+    <div id="menuTitle"><strong>菜單圖片</strong><div id="menuTabs" role="tablist"></div><button class="small-btn" id="menuAdd" title="新增圖片" aria-label="新增圖片"><svg class="menu-cross-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button><div class="menu-spacer"></div><button class="small-btn" id="menuClose" aria-label="關閉菜單"><svg class="menu-cross-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></div>
+    <div id="menuTools"><button class="small-btn" id="menuPaste">貼上圖片</button><button class="small-btn" id="menuUpload">選擇圖片</button><input id="menuFile" type="file" accept="image/*" multiple hidden><button class="small-btn" id="menuMinus">−</button><span id="menuZoom" class="muted">100%</span><button class="small-btn" id="menuPlus">＋</button><button class="small-btn" id="menuFit">符合視窗</button></div>
+    <div id="menuCanvas" tabindex="0"><img id="menuImage" alt="菜單" draggable="false" hidden><div id="menuEmpty">複製菜單後按 Ctrl + V<br>或選擇圖片、拖放圖片至此處</div></div>
+    <div class="menu-edge" data-edge="n"></div><div class="menu-edge" data-edge="s"></div><div class="menu-edge" data-edge="e"></div><div class="menu-edge" data-edge="w"></div><div class="menu-edge" data-edge="ne"></div><div class="menu-edge" data-edge="nw"></div><div class="menu-edge" data-edge="se"></div><div class="menu-edge" data-edge="sw"></div></section>
     <script>
         (() => {
             'use strict';
@@ -2096,6 +2138,14 @@
             const newRow = () => ({ id: 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9), name: '', price: '', qty: 0, manual: null });
             const fresh = () => ({ raw: '', parsed: false, people: [], tokens: [], active: 'meal', categories: { meal: { rows: [newRow(), newRow(), newRow()], phone: '' }, drink: { rows: [newRow(), newRow(), newRow()], phone: '' } }, personal: [] });
             let state = fresh(), undo = [], redo = [], seq = 0, pointer = null, suppressClick = false, highlighted = null;
+            const storageKey = 'order-tool-state-v2';
+            let saveWarning = false;
+            function saveLocal() {
+                try {
+                    localStorage.setItem(storageKey, JSON.stringify({state, draft: !state.parsed ? $('#rawText').value : null}));
+                    saveWarning = false;
+                } catch (_) { if (!saveWarning) { saveWarning = true; notify('本機訂單儲存失敗，請複製備份', 'error'); } }
+            }
             function snapshot() {
                 return JSON.stringify(state);
             }
@@ -2108,6 +2158,7 @@
                     undo.shift();
                 redo = [];
                 updateUndo();
+                queueMicrotask(saveLocal);
             }
             function updateUndo() {
                 $('#undoBtn').disabled = !undo.length;
@@ -3645,17 +3696,132 @@
                 });
                 orderWidthObserver.observe($('.order-scroll'));
             }
+            let savedDraft = null;
+            try {
+                const saved = JSON.parse(localStorage.getItem(storageKey) || 'null');
+                if (saved?.state?.categories?.meal?.rows && saved.state.categories.drink?.rows && Array.isArray(saved.state.people) && Array.isArray(saved.state.tokens)) {
+                    state = saved.state; savedDraft = saved.draft;
+                    seq = Math.max(0, ...state.tokens.map(t => Number(t.selOrder)||0));
+                }
+            } catch (_) { notify('無法讀取本機備份', 'error'); }
             renderAll();
-            // Do not persist working data across reload, navigation, or browser restart.
-            // The pageshow event also handles values restored by the browser's form cache / BFCache.
-            window.addEventListener('pageshow', () => {
-                state = fresh();
-                undo = [];
-                redo = [];
-                seq = 0;
-                renderAll();
-                $('#rawText').value = '';
+            if (!state.parsed && typeof savedDraft === 'string') $('#rawText').value = savedDraft;
+            // Save after existing handlers, including edits not yet blurred.
+            for (const evt of ['input','change','click','pointerup','keydown','focusout']) document.addEventListener(evt, () => queueMicrotask(saveLocal));
+            window.addEventListener('pagehide', saveLocal);
+            document.addEventListener('visibilitychange', () => { if (document.hidden) saveLocal(); });
+
+            const win = $('#menuWindow'), canvas = $('#menuCanvas'), image = $('#menuImage');
+            let menuNameEdit = null;
+            let menus = [], activeMenu = null, zoom = 1, panX = 0, panY = 0, imageURL = null, gesture = null, generation = 0;
+            const dbReady = new Promise((resolve,reject) => {
+                try { const req = indexedDB.open('order-tool-menus-v1',1);
+                    req.onupgradeneeded = () => req.result.createObjectStore('menus',{keyPath:'id'});
+                    req.onsuccess = () => resolve(req.result); req.onerror = () => reject(req.error);
+                } catch(e) { reject(e); }
             });
+            async function menuDB(mode, action) {
+                const db = await dbReady;
+                return new Promise((resolve,reject) => { const tx=db.transaction('menus',mode), req=action(tx.objectStore('menus')); tx.oncomplete=()=>resolve(req.result); tx.onabort=tx.onerror=()=>reject(tx.error || req.error); });
+            }
+            function menuError(){ notify('菜單本機儲存失敗，請檢查瀏覽器儲存權限或容量','error'); }
+            function redrawMenu(){
+                if(menuNameEdit)menuNameEdit.finish(false);
+                const list=$('#menuTabs'); list.replaceChildren();
+                for(const m of menus){
+                    const wrap=document.createElement('div'); wrap.dataset.id=m.id; wrap.className='menu-tab-wrap'+(m.id===activeMenu?' active':'');
+                    const b=document.createElement('button'); b.className='small-btn menu-tab-name'; b.textContent=m.name; b.setAttribute('role','tab'); b.setAttribute('aria-selected',String(m.id===activeMenu)); b.title='雙擊改名'; b.onclick=()=>{if(activeMenu!==m.id)selectMenu(m.id);}; b.ondblclick=()=>editMenuName(m.id,b);
+                    const x=document.createElement('button'); x.type='button'; x.className='menu-tab-close'; x.innerHTML=$('#menuAdd').innerHTML; x.title='刪除菜單'; x.setAttribute('aria-label','刪除 '+m.name); x.onclick=e=>{e.stopPropagation();deleteMenu(m.id);};
+                    wrap.append(b,x);list.append(wrap);
+                }
+                $('#menuBtn').textContent='菜單圖片'+(menus.length?' ('+menus.length+')':'');
+                for(const id of ['menuMinus','menuPlus','menuFit']) $('#'+id).disabled=!menus.find(m=>m.id===activeMenu)?.blob;
+            }
+            function drawImage(){
+                if(!image.naturalWidth) return;
+                const fit=Math.min(canvas.clientWidth/image.naturalWidth,canvas.clientHeight/image.naturalHeight);
+                if(!fit) return;
+                const w=image.naturalWidth*fit*zoom,h=image.naturalHeight*fit*zoom;
+                const maxX=Math.max(0,(w-canvas.clientWidth)/2),maxY=Math.max(0,(h-canvas.clientHeight)/2);
+                panX=Math.max(-maxX,Math.min(maxX,panX)); panY=Math.max(-maxY,Math.min(maxY,panY));
+                image.style.width=w+'px'; image.style.height=h+'px'; image.style.transform=`translate(calc(-50% + ${panX}px),calc(-50% + ${panY}px))`;
+                $('#menuZoom').textContent=Math.round(zoom*100)+'%';
+            }
+            function selectMenu(id){
+                const m=menus.find(m=>m.id===id); activeMenu=m?.id||null; zoom=1;panX=panY=0;
+                if(imageURL) URL.revokeObjectURL(imageURL); imageURL=null; image.removeAttribute('src');
+                image.hidden=!m?.blob; $('#menuEmpty').hidden=!!m?.blob; canvas.classList.toggle('has-image',!!m?.blob);
+                if(m?.blob){imageURL=URL.createObjectURL(m.blob);image.src=imageURL;} else $('#menuZoom').textContent='100%'; if($('#menuTabs').children.length===menus.length && [...$('#menuTabs').children].every((el,i)=>el.dataset.id===menus[i].id)){ [...$('#menuTabs').children].forEach((el,i)=>{el.classList.toggle('active',menus[i].id===activeMenu);el.querySelector('[role=tab]')?.setAttribute('aria-selected',String(menus[i].id===activeMenu));}); }else redrawMenu(); for(const id of ['menuMinus','menuPlus','menuFit']) $('#'+id).disabled=!m?.blob;
+            }
+            image.onload=drawImage; new ResizeObserver(drawImage).observe(canvas);
+            function openMenu(){win.hidden=false; clampWindow(); drawImage(); canvas.focus({preventScroll:true});}
+            $('#menuBtn').onclick=()=>{if(win.hidden)openMenu();else closeMenu();}; $('#menuClose').onclick=closeMenu;
+            function closeMenu(){if(menuNameEdit)menuNameEdit.finish(false);win.hidden=true;}
+            function clampWindow(){const r=win.getBoundingClientRect(); if(!r.width)return; win.style.width=Math.min(r.width,innerWidth-8)+'px';win.style.height=Math.min(r.height,innerHeight-8)+'px';win.style.left=Math.max(4,Math.min(r.left,innerWidth-win.offsetWidth-4))+'px';win.style.top=Math.max(4,Math.min(r.top,innerHeight-win.offsetHeight-4))+'px';}
+            window.addEventListener('resize',()=>{if(!win.hidden)clampWindow();});
+            function changeZoom(next,x=canvas.clientWidth/2,y=canvas.clientHeight/2){if(!menus.find(m=>m.id===activeMenu)?.blob)return; const old=zoom;zoom=Math.max(1,Math.min(12,next)); const dx=x-canvas.clientWidth/2,dy=y-canvas.clientHeight/2;panX=dx-(dx-panX)*zoom/old;panY=dy-(dy-panY)*zoom/old;drawImage();}
+            $('#menuPlus').onclick=()=>changeZoom(zoom*1.25);$('#menuMinus').onclick=()=>changeZoom(zoom/1.25);$('#menuFit').onclick=()=>{zoom=1;panX=panY=0;drawImage();};
+            canvas.addEventListener('wheel',e=>{if(!activeMenu)return;e.preventDefault();const r=canvas.getBoundingClientRect();changeZoom(zoom*Math.exp(-e.deltaY*.002),e.clientX-r.left,e.clientY-r.top);},{passive:false});
+            function beginGesture(e,type,edge=''){if(e.button!==0||gesture)return;const r=win.getBoundingClientRect();gesture={id:e.pointerId,type,edge,x:e.clientX,y:e.clientY,left:r.left,top:r.top,w:r.width,h:r.height,px:panX,py:panY};e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();if(type==='pan')canvas.classList.add('panning');}
+            $('#menuTitle').addEventListener('pointerdown',e=>{if(!e.target.closest('button,#menuTabs'))beginGesture(e,'move');});
+            canvas.addEventListener('pointerdown',e=>{if(menus.find(m=>m.id===activeMenu)?.blob)beginGesture(e,'pan');});
+            win.querySelectorAll('.menu-edge').forEach(el=>el.addEventListener('pointerdown',e=>beginGesture(e,'resize',el.dataset.edge)));
+            win.addEventListener('pointermove',e=>{const g=gesture;if(!g||g.id!==e.pointerId)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
+                if(g.type==='pan'){panX=g.px+dx;panY=g.py+dy;drawImage();return;}
+                if(g.type==='move'){win.style.left=Math.max(4,Math.min(innerWidth-g.w-4,g.left+dx))+'px';win.style.top=Math.max(4,Math.min(innerHeight-g.h-4,g.top+dy))+'px';return;}
+                let l=g.left,t=g.top,r=g.left+g.w,b=g.top+g.h;const minW=Math.min(260,innerWidth-8),minH=Math.min(210,innerHeight-8);
+                if(g.edge.includes('w'))l=Math.max(4,Math.min(r-minW,l+dx));if(g.edge.includes('e'))r=Math.min(innerWidth-4,Math.max(l+minW,r+dx));
+                if(g.edge.includes('n'))t=Math.max(4,Math.min(b-minH,t+dy));if(g.edge.includes('s'))b=Math.min(innerHeight-4,Math.max(t+minH,b+dy));
+                Object.assign(win.style,{left:l+'px',top:t+'px',width:r-l+'px',height:b-t+'px'});
+            });
+            for(const ev of ['pointerup','pointercancel','lostpointercapture'])win.addEventListener(ev,e=>{if(gesture?.id===e.pointerId){gesture=null;canvas.classList.remove('panning');}});
+            async function addMenus(files){const gen=generation;for(const blob of files){if(!blob.type.startsWith('image/')||blob.type==='image/svg+xml')continue; const empty=menus.find(m=>m.id===activeMenu&&!m.blob); const m=empty?{...empty,blob}:{id:Date.now()+'-'+Math.random().toString(36).slice(2),name:'菜單 '+(menus.length+1),blob,created:Date.now()};try{await menuDB('readwrite',s=>s.put(m));if(gen!==generation)return;if(empty)menus[menus.indexOf(empty)]=m;else menus.push(m);selectMenu(m.id);}catch(_){menuError();}}}
+            const upload=()=>$('#menuFile').click();$('#menuUpload').onclick=upload;$('#menuAdd').onclick=upload;
+            $('#menuFile').onchange=e=>{addMenus([...e.target.files]);e.target.value='';};
+            $('#menuPaste').onclick=async()=>{try{const items=await navigator.clipboard.read();const blobs=[];for(const item of items){const t=item.types.find(t=>t.startsWith('image/'));if(t)blobs.push(await item.getType(t));}if(blobs.length)await addMenus(blobs);else notify('剪貼簿沒有圖片');}catch(_){canvas.focus();notify('請直接按 Ctrl + V，或選擇圖片檔案');}};
+            document.addEventListener('paste',e=>{if(win.hidden)return;const files=[...e.clipboardData.items].filter(i=>i.kind==='file'&&i.type.startsWith('image/')).map(i=>i.getAsFile()).filter(Boolean);if(files.length){e.preventDefault();addMenus(files);}});
+            canvas.addEventListener('dragover',e=>e.preventDefault());canvas.addEventListener('drop',e=>{e.preventDefault();addMenus([...e.dataTransfer.files]);});
+            function editMenuName(id,button){
+                if(menuNameEdit) menuNameEdit.finish(false);
+                const m=menus.find(item=>item.id===id); if(!m||!button.isConnected)return;
+                const input=document.createElement('input'); input.type='text'; input.className='menu-name-edit'; input.value=m.name; input.setAttribute('aria-label','菜單名稱');
+                let composing=false, done=false;
+                const resize=()=>{const measure=document.createElement('canvas').getContext('2d');measure.font=getComputedStyle(input).font;input.style.width=Math.max(64,Math.min(220,measure.measureText(input.value||' ').width+24))+'px';};
+                const finish=(cancel)=>{
+                    if(done)return;done=true;menuNameEdit=null;
+                    const name=input.value.trim(); const current=menus.find(item=>item.id===id);
+                    if(!cancel&&name&&current&&name!==current.name){
+                        const old=current.name;current.name=name;
+                        menuDB('readwrite',store=>store.put({...current})).catch(()=>{if(menus.includes(current)&&current.name===name){current.name=old;redrawMenu();}menuError();});
+                    }
+                    if(button.isConnected||input.isConnected){button.textContent=current?.name||m.name;input.replaceWith(button);button.parentElement?.querySelector('.menu-tab-close')?.setAttribute('aria-label','刪除 '+button.textContent);}
+                };
+                menuNameEdit={finish};button.replaceWith(input);resize();input.focus();input.select();
+                input.addEventListener('input',resize);
+                input.addEventListener('compositionstart',()=>composing=true);
+                input.addEventListener('compositionend',()=>composing=false);
+                input.addEventListener('keydown',e=>{if(e.isComposing||composing||e.keyCode===229)return;if(e.key==='Enter'||e.key==='Escape'){e.preventDefault();e.stopPropagation();finish(e.key==='Escape');}});
+                input.addEventListener('blur',()=>finish(false));
+                input.addEventListener('pointerdown',e=>e.stopPropagation());
+            }
+            // 部分拖曳區會阻止預設焦點切換，故在捕獲階段先確認名稱。
+            document.addEventListener('pointerdown',e=>{if(menuNameEdit&&!e.target.closest('.menu-name-edit'))menuNameEdit.finish(false);},true);
+
+            let deletingMenu=false;
+            async function deleteMenu(id){
+                if(deletingMenu)return;
+                const index=menus.findIndex(m=>m.id===id), m=menus[index]; if(!m)return;
+
+                deletingMenu=true;const gen=generation;
+                try{
+                    await menuDB('readwrite',s=>s.delete(id));if(gen!==generation)return;
+                    menus=menus.filter(m=>m.id!==id);
+                    if(!menus.length){const empty={id:Date.now()+'-'+Math.random().toString(36).slice(2),name:'菜單 1',blob:null,created:Date.now()};await menuDB('readwrite',s=>s.put(empty));if(gen!==generation)return;menus.push(empty);}
+                    if(activeMenu===id)selectMenu(menus[Math.min(index,menus.length-1)].id);else redrawMenu();
+                }catch(_){menuError();}finally{deletingMenu=false;}
+            }
+            const loadGeneration=generation;menuDB('readonly',s=>s.getAll()).then(items=>{if(loadGeneration!==generation)return;menus=items.sort((a,b)=>a.created-b.created);selectMenu(menus[0]?.id);}).catch(menuError);
+            $('#clearDataBtn').onclick=async()=>{if(!confirm('確定清除全部訂單、收款紀錄及菜單圖片？此操作無法復原。'))return;generation++;try{await menuDB('readwrite',s=>s.clear());}catch(_){menuError();return;} document.activeElement?.blur();state=fresh();undo=[];redo=[];seq=0;menus=[];selectMenu(null);win.hidden=true;renderAll();$('#rawText').value='';for(const id of ['quickDept','quickName','quickItems','addOrdersText','pasteBackupText']){const el=$('#'+id);if(el)el.value='';}saveLocal();notify('已清除全部資料');};
         })();
     </script>
 </body>
