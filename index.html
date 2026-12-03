@@ -2116,7 +2116,7 @@
     <div id="pasteOverlay" class="paste-overlay" hidden>
         <section class="paste-dialog" role="dialog" aria-modal="true" aria-labelledby="pasteTitle">
             <h2 id="pasteTitle">貼上備份內容</h2>
-            <p>如果自動還原失敗，可按 Win + V 選擇剪貼簿歷程中的正確備份，或按 Ctrl + V 貼上備份文字。</p>
+            <p>無法自動還原備份，請按 Win + V 選擇剪貼簿歷程中的正確備份，或按 Ctrl + V 貼上備份文字。</p>
             <textarea id="pasteBackupText" placeholder="在此貼上備份 JSON 文字…" spellcheck="false"></textarea>
             <div class="paste-actions">
                 <button class="btn" id="pasteCancel">取消</button>
@@ -3556,7 +3556,6 @@
                 }
                 else if (p.mode === 'drag') {
                     const endTarget = highlighted;
-                    const releasedOnTab = !!document.elementFromPoint(e.clientX, e.clientY)?.closest('.tab[data-tab]');
                     clearTabHover();
                     ghost?.remove();
                     ghost = null;
@@ -3565,8 +3564,6 @@
                     $('#addRow').classList.remove('force-show');
                     if (endTarget)
                         commitDrop(endTarget, p.dragTokens);
-                    else if (!releasedOnTab && !document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-field="subtotal"]'))
-                        notify('未放在有效欄位', 'error');
                 }
                 else if (p.mode === 'pendingMarquee') {
                 }
@@ -3685,7 +3682,7 @@
             }
             $('#exportBtn').onclick = async () => {
                 if (!hasBackupContent()) {
-                    notify('頁面空白，沒有可複製的資料；剪貼簿內容未變更');
+                    notify('頁面空白，未執行複製');
                     return;
                 }
                 const backup = JSON.stringify(state, null, 2);
@@ -3694,10 +3691,10 @@
                 } else {
                     // 某些 file:// 環境會封鎖剪貼簿 API；仍提供手動複製途徑。
                     showPasteDialog(backup, true);
-                    notify('瀏覽器限制自動複製，請在彈出視窗全選並複製備份文字', 'error');
+                    notify('瀏覽器限制自動複製', 'error');
                 }
             };
-            function restoreBackup(text) {
+            function restoreBackup(text, silent = false) {
                 let d;
                 try {
                     d = JSON.parse(text.trim());
@@ -3705,7 +3702,7 @@
                         !Array.isArray(d.categories.drink?.rows) ||
                         !Array.isArray(d.tokens) || !Array.isArray(d.people)) throw Error();
                 } catch (_) {
-                    notify('還原失敗：剪貼簿內容不是有效的點餐備份', 'error');
+                    if (!silent) notify('還原失敗：無效的備份內容', 'error');
                     return false;
                 }
                 const before = snapshot();
@@ -3716,7 +3713,7 @@
                 state.tokens.forEach(t => { if (t.status === 'selected') t.status = 'normal'; });
                 pushHistory(before);
                 renderAll();
-                notify('備份已從剪貼簿還原');
+                notify('備份已還原');
                 return true;
             }
             function showPasteDialog(content = '', copyMode = false) {
@@ -3733,7 +3730,7 @@
                 if (navigator.clipboard?.readText) {
                     try {
                         const content = await navigator.clipboard.readText();
-                        if (content.trim() && restoreBackup(content)) return;
+                        if (content.trim() && restoreBackup(content, true)) return;
                         // 剪貼簿有內容但不是合法備份時，仍開啟手動選擇視窗。
                     } catch (_) { /* 權限受限時改以 Ctrl+V 手動貼上 */ }
                 }
@@ -4097,7 +4094,7 @@
                     stopMenuSnap();win.hidden=true;for(const k of ['left','top','width','height'])win.style.removeProperty(k);
                     state=fresh();undo=[];redo=[];seq=0;menus=[blankMenu()];menuSerial=0;selectMenu(menus[0].id);
                     renderAll();$('#rawText').value='';for(const id of ['quickDept','quickName','quickItems','addOrdersText','pasteBackupText']){const el=$('#'+id);if(el)el.value='';}updateNames();
-                    lastOrder=orderData();notify('已清除全部資料');
+                    lastOrder=orderData();
                 }catch(e){notify('清除本機資料失敗，請重試','error');}
                 finally{clearing=false;document.body.inert=false;}
             };
