@@ -1874,6 +1874,7 @@
         #menuClose { display:grid; place-items:center; flex:none; width:30px; height:30px; padding:0; }
         #menuClose .menu-cross-icon { width:16px; height:16px; }
         #menuClose { touch-action:none; }
+        html.menu-window-moving, html.menu-window-moving * { cursor:move !important; }
         #nameOptions .name-option { display:flex; align-items:center; justify-content:space-between; gap:8px; }
         #nameOptions .name-dept-hint { color:#778597; font-size:11px; white-space:nowrap; }
         #nameOptions .name-key-active { background:#e8f5ff; }
@@ -3860,7 +3861,7 @@
                 const r=win.getBoundingClientRect();
                 positionMenu((innerWidth-r.width)/2,(innerHeight-r.height)/2);queueMenu(saveMenus);
             }
-            function closeMenu(){stopMenuSnap();clampWindow();hideMenuContext();menuTouches.clear();canvas.classList.remove('panning');if(menuNameEdit)menuNameEdit.finish(false);win.hidden=true;queueMenu(saveMenus);}
+            function closeMenu(){document.documentElement.classList.remove('menu-window-moving');stopMenuSnap();clampWindow();hideMenuContext();menuTouches.clear();canvas.classList.remove('panning');if(menuNameEdit)menuNameEdit.finish(false);win.hidden=true;queueMenu(saveMenus);}
             // Only the full height of the tab strip and a horizontal recovery area must remain visible.
             function positionMenu(left,top){
                 const r=win.getBoundingClientRect(), title=$('#menuTitle');
@@ -3892,7 +3893,7 @@
             function changeZoom(next,x=canvas.clientWidth/2,y=canvas.clientHeight/2){if(!menus.find(m=>m.id===activeMenu)?.blob)return; const old=zoom;zoom=Math.max(1,Math.min(12,next)); const dx=x-canvas.clientWidth/2,dy=y-canvas.clientHeight/2;panX=dx-(dx-panX)*zoom/old;panY=dy-(dy-panY)*zoom/old;drawImage();}
             $('#menuPlus').onclick=()=>changeZoom(zoom*1.25);$('#menuMinus').onclick=()=>changeZoom(zoom/1.25);$('#menuFit').onclick=()=>{zoom=1;panX=panY=0;drawImage();};
             canvas.addEventListener('wheel',e=>{if(!activeMenu)return;e.preventDefault();const r=canvas.getBoundingClientRect();changeZoom(zoom*Math.exp(-e.deltaY*.002),e.clientX-r.left,e.clientY-r.top);},{passive:false});
-            function beginGesture(e,type,edge=''){if(e.button!==0||gesture||menuTouches.size)return;stopMenuSnap();const r=win.getBoundingClientRect();gesture={id:e.pointerId,type,edge,x:e.clientX,y:e.clientY,left:r.left,top:r.top,w:r.width,h:r.height,px:panX,py:panY};e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();if(type==='pan')canvas.classList.add('panning');}
+            function beginGesture(e,type,edge=''){if(e.button!==0||gesture||menuTouches.size)return;stopMenuSnap();const r=win.getBoundingClientRect();gesture={id:e.pointerId,type,edge,x:e.clientX,y:e.clientY,left:r.left,top:r.top,w:r.width,h:r.height,px:panX,py:panY};e.currentTarget.setPointerCapture(e.pointerId);e.preventDefault();if(type==='pan')canvas.classList.add('panning');if(type==='move')document.documentElement.classList.add('menu-window-moving');}
             $('#menuTitle').addEventListener('pointerdown',e=>{if(!e.target.closest('button,#menuTabs'))beginGesture(e,'move');});
             $('#menuClose').addEventListener('pointerdown',e=>beginGesture(e,'minimize'));
             // 觸控圖片：單指平移、雙指以中心點縮放；與桌面滑鼠手勢分開。
@@ -3917,7 +3918,7 @@
             win.querySelectorAll('.menu-edge').forEach(el=>el.addEventListener('pointerdown',e=>beginGesture(e,'resize',el.dataset.edge)));
             win.addEventListener('pointermove',e=>{const g=gesture;if(!g||g.id!==e.pointerId)return;const dx=e.clientX-g.x,dy=e.clientY-g.y;
                 if(g.type==='pan'){panX=g.px+dx;panY=g.py+dy;drawImage();return;}
-                if(g.type==='minimize'){if(Math.hypot(dx,dy)<7)return;g.type='move';}
+                if(g.type==='minimize'){if(Math.hypot(dx,dy)<7)return;g.type='move';document.documentElement.classList.add('menu-window-moving');}
                 if(g.type==='move'){win.style.left=(g.left+dx)+'px';win.style.top=(g.top+dy)+'px';return;}
                 let l=g.left,t=g.top,r=g.left+g.w,b=g.top+g.h;const minW=Math.min(260,innerWidth-8),minH=Math.min(210,innerHeight-8);
                 if(g.edge.includes('w'))l=Math.min(r-minW,l+dx);if(g.edge.includes('e'))r=Math.max(l+minW,r+dx);
@@ -3925,7 +3926,7 @@
                 Object.assign(win.style,{left:l+'px',top:t+'px',width:r-l+'px',height:b-t+'px'});
                 positionMenu(l,t);
             });
-            for(const ev of ['pointerup','pointercancel','lostpointercapture'])win.addEventListener(ev,e=>{if(gesture?.id===e.pointerId){const type=gesture.type;gesture=null;canvas.classList.remove('panning');if(type==='minimize'&&ev==='pointerup'){lastMenuClick=0;closeMenu();return;}if(type==='move'||type==='minimize')snapMenuWindow();if(type!=='pan')queueMenu(saveMenus);}});
+            for(const ev of ['pointerup','pointercancel','lostpointercapture'])win.addEventListener(ev,e=>{if(gesture?.id===e.pointerId){const type=gesture.type;gesture=null;document.documentElement.classList.remove('menu-window-moving');canvas.classList.remove('panning');if(type==='minimize'&&ev==='pointerup'){lastMenuClick=0;closeMenu();return;}if(type==='move'||type==='minimize')snapMenuWindow();if(type!=='pan')queueMenu(saveMenus);}});
             let menuAddQueue=Promise.resolve();
             const blankMenu=()=>({id:Date.now()+'-'+Math.random().toString(36).slice(2),name:'新菜單',blob:null,created:Date.now(),numbered:false,customName:false});
             function menuSignature(m){const {blob,...meta}=m;return {blob,meta:JSON.stringify(meta)};}
