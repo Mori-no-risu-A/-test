@@ -1730,16 +1730,14 @@
         }
 
         .dept-options {
-            position: absolute;
-            bottom: 100%;
-            left: 0;
+            position: fixed;
             width: 150px;
             max-height: 160px;
             overflow: auto;
             background: white;
             border: 1px solid #cad6e2;
             border-radius: 6px;
-            z-index: 20;
+            z-index: 1000;
         }
 
         .dept-options button {
@@ -2579,6 +2577,35 @@
                 const d = $('#quickDept').value.trim().normalize('NFKC').replace(/\s+/g,'');
                 return Object.hasOwn(memberRoster,d) ? memberRoster[d] : [];
             }
+            // 選單移至 body，避免被來源清單的 overflow 裁切。
+            for (const id of ['deptOptions', 'nameOptions']) document.body.append($('#'+id));
+            function positionQuickMenu(box, anchor) {
+                if (box.hidden) return;
+                const r = anchor.getBoundingClientRect();
+                const clip = $('#tokensWrap').getBoundingClientRect();
+                const vw = document.documentElement.clientWidth, vh = document.documentElement.clientHeight;
+                if (!anchor.getClientRects().length || r.bottom <= Math.max(0,clip.top) || r.top >= Math.min(vh,clip.bottom)) {
+                    if (box.id === 'deptOptions') closeDept(); else closeNames();
+                    return;
+                }
+                const width = Math.min(Math.max(150,r.width),vw-8);
+                const above = Math.max(0,r.top-4), below = Math.max(0,vh-r.bottom-4);
+                const desired = Math.min(160,box.scrollHeight+2);
+                const up = above >= desired || above >= below;
+                box.style.width = width+'px';
+                box.style.maxHeight = Math.min(160,up?above:below)+'px';
+                box.style.left = Math.max(4,Math.min(r.left,vw-width-4))+'px';
+                box.style.top = (up ? r.top-box.getBoundingClientRect().height : r.bottom)+'px';
+            }
+            function positionQuickMenus() {
+                positionQuickMenu($('#deptOptions'), $('#quickDept'));
+                positionQuickMenu($('#nameOptions'), $('#quickName'));
+            }
+            window.addEventListener('resize', positionQuickMenus);
+            document.addEventListener('scroll', e => {
+                if (!e.target.closest || !e.target.closest('.dept-options')) positionQuickMenus();
+            }, true);
+            if (window.visualViewport) window.visualViewport.addEventListener('resize', positionQuickMenus);
             function closeNames() { $('#nameOptions').hidden=true; $('#nameArrow').setAttribute('aria-expanded','false'); }
             function updateNames() {
                 closeNames();
@@ -2595,7 +2622,7 @@
                     const b=document.createElement('button'); b.type='button'; b.textContent=name;
                     b.onclick=()=>{ $('#quickName').value=name; closeNames(); $('#quickItems').focus(); }; box.append(b);
                 }
-                if (box.childElementCount) { box.hidden=false; $('#nameArrow').setAttribute('aria-expanded','true'); }
+                if (box.childElementCount) { box.hidden=false; $('#nameArrow').setAttribute('aria-expanded','true'); positionQuickMenus(); }
             };
             document.addEventListener('keydown', e => { if(e.key === 'Escape') { closeAddOrders(); closeDept(); closeNames(); } });
             function closeDept() { $('#deptOptions').hidden = true; $('#deptArrow').setAttribute('aria-expanded','false'); }
@@ -2608,9 +2635,11 @@
                     const b = document.createElement('button'); b.type='button'; b.textContent=d;
                     b.onclick=()=>{ $('#quickDept').value=d; closeDept(); updateNames(); $('#quickName').focus(); }; box.append(b);
                 }
-                box.hidden=false; $('#deptArrow').setAttribute('aria-expanded','true');
+                box.hidden=false; $('#deptArrow').setAttribute('aria-expanded','true'); positionQuickMenus();
             };
-            document.addEventListener('click', e => { if (!e.target.closest('#nameBox')) closeNames(); if (!e.target.closest('.dept-box:not(.name-box)')) closeDept(); });
+            document.addEventListener('click', e => { if (!e.target.closest('#nameBox, #nameOptions')) closeNames(); if (!e.target.closest('.dept-box:not(.name-box), #deptOptions')) closeDept(); });
+            new MutationObserver(positionQuickMenus).observe($('#mainView'), {attributes:true, attributeFilter:['data-mobile-view']});
+            new MutationObserver(positionQuickMenus).observe($('#tokensView'), {attributes:true, attributeFilter:['hidden']});
             updateNames();
             $('#quickAddForm').onsubmit = e => {
                 e.preventDefault();
