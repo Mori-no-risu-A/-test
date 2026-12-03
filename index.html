@@ -2728,7 +2728,6 @@
                 state.personal.push(...buildPersonalRows(result.people));
                 pushHistory(before); renderAll();
                 $('#tokensWrap').scrollTop = $('#tokensWrap').scrollHeight;
-                notify('已新增 ' + result.people.length + ' 筆接龍');
                 return true;
             }
             let fixingId = null;
@@ -2753,7 +2752,7 @@
                 result.tokens.forEach((t,i)=>{t.pid=id;t.id=id+'t'+i;t.order=start+i;}); state.tokens.push(...result.tokens);
                 const row=buildPersonalRows([p])[0], ri=state.personal.findIndex(r=>r.id===id);
                 if(ri>=0) state.personal[ri]={...state.personal[ri],department:row.department,name:row.name,amount:row.amount}; else state.personal.push(row);
-                pushHistory(before);closeFix();renderAll();notify('已修正單筆接龍');
+                pushHistory(before);closeFix();renderAll();
             };
             function openAddOrders() { if (!state.parsed) return; $('#addOrdersText').value = ''; $('#addOrdersOverlay').hidden = false; $('#addOrdersText').focus(); }
             function closeAddOrders() { $('#addOrdersOverlay').hidden = true; }
@@ -2882,8 +2881,6 @@
                 const d=$('#quickDept').value.trim(), name=$('#quickName').value.trim(), items=$('#quickItems').value.trim();
                 if (!items || /[()（）:：\r\n]/.test(d) || /[:：\r\n]/.test(name)) { notify('請填寫品項，並確認科別及姓名格式', 'error'); return; }
                 const n = Math.max(state.people.length, ...state.people.map(p=>Number(p.header.match(/^\s*(\d+)/)?.[1])||0)) + 1;
-                const match = items.match(/(\d+(?:\.\d+)?(?:\s*[+＋]\s*\d+(?:\.\d+)?)+)\s*[=＝]\s*(\d+(?:\.\d+)?)\s*$/);
-                if (match && Math.abs(match[1].split(/[+＋]/).reduce((a,b)=>a+Number(b),0)-Number(match[2]))>1e-8 && !confirm('品項金額加總與填寫的合計不符，仍要保留原文加入嗎？')) return;
                 if (appendOrders(`${n}.${d ? `(${d})` : ""}${name}:${items}`)) { $('#quickName').value=''; $('#quickItems').value=''; closeDept(); closeNames(); }
             };
             $('#parseBtn').onclick = () => {
@@ -2901,7 +2898,6 @@
                 state.parsed = true;
                 pushHistory(before);
                 renderAll();
-                notify('已解析 ' + state.people.length + ' 筆接龍、' + state.tokens.length + ' 個物件');
             };
             $('#editSource').onclick = () => {
                 state.parsed = false;
@@ -3646,7 +3642,7 @@
                 e.preventDefault();
                 e.stopPropagation();
                 const tokens = selected();
-                if (commitDrop(target, tokens)) notify('已填入 ' + tokens.length + ' 個來源項目');
+                commitDrop(target, tokens);
             }, true);
             document.querySelector('.right-body').addEventListener('focusin', e => {
                 if (selectedMobileSubtotal(e)) e.target.blur();
@@ -3679,10 +3675,22 @@
                 box.remove();
                 return copied;
             }
+            function hasBackupContent() {
+                const hasText = value => String(value ?? '').trim() !== '';
+                return hasText(state.raw) || (state.people || []).length > 0 ||
+                    (state.tokens || []).length > 0 || (state.personal || []).length > 0 ||
+                    Object.values(state.categories).some(category =>
+                        hasText(category.phone) || category.rows.some(row =>
+                            hasText(row.name) || hasText(row.price) || !!Number(row.qty) || row.manual != null));
+            }
             $('#exportBtn').onclick = async () => {
+                if (!hasBackupContent()) {
+                    notify('頁面空白，沒有可複製的資料；剪貼簿內容未變更');
+                    return;
+                }
                 const backup = JSON.stringify(state, null, 2);
                 if (await copyBackupText(backup)) {
-                    notify('完整備份已複製到剪貼簿，請貼到記事本或其他安全位置保存');
+                    notify('完整備份已複製到剪貼簿');
                 } else {
                     // 某些 file:// 環境會封鎖剪貼簿 API；仍提供手動複製途徑。
                     showPasteDialog(backup, true);
@@ -3730,7 +3738,6 @@
                     } catch (_) { /* 權限受限時改以 Ctrl+V 手動貼上 */ }
                 }
                 showPasteDialog();
-                notify('請按 Win + V 選擇正確備份（或 Ctrl + V 貼上），再按「還原備份」');
             };
             $('#pasteConfirm').onclick = () => {
                 if (restoreBackup($('#pasteBackupText').value)) closePasteDialog();
