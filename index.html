@@ -1792,8 +1792,8 @@
             color: #1680c3;
             background: white;
             border-radius: 50%;
-            width: 31px;
-            height: 31px;
+            width: 26px;
+            height: 26px;
             padding: 0;
             position: relative;
             font-size: 0;
@@ -1859,7 +1859,7 @@
         #clearDataBtn { color:#ad3944; border-color:#e5b5bb; }
         #menuWindow[hidden] { display:none!important; }
         #menuWindow { position:fixed; z-index:15000; top:85px; left:35px; width: min(540px, 90vw); height:min(620px, 78dvh); min-width:260px; min-height:210px; background:#fff; border:1px solid #a9bfd0; border-radius:10px; box-shadow:0 9px 35px #152b4950; display:flex; flex-direction:column; }
-        #menuTitle { display:flex; align-items:center; gap:5px; padding:7px 9px; background:#eef5fa; border-radius:10px 10px 0 0; cursor:move; touch-action:none; user-select:none; min-width:0; }
+        #menuTitle { display:flex; align-items:center; gap:5px; padding:7px 9px; background:#e3ebf3; border-bottom:1px solid #cad6e2; border-radius:10px 10px 0 0; cursor:move; touch-action:none; user-select:none; min-width:0; }
         #menuTabs { display:flex; gap:4px; overflow:auto; max-width:65%; scrollbar-width:thin; cursor:default; }
         #menuTabs button { white-space:nowrap; flex:none; }
         #menuTabs .menu-name-edit { flex:none; min-width:64px; max-width:220px; height:27px; padding:3px 7px; font:inherit; font-size:12px; border:1px solid #1680c3; border-radius:5px; background:#fff; color:#233044; outline:none; cursor:text; user-select:text; touch-action:auto; }
@@ -1873,10 +1873,19 @@
         #menuAdd:hover { background:#e5f4fe; border-color:#9ed2f0; color:#1680c3; }
         #menuClose { display:grid; place-items:center; flex:none; width:30px; height:30px; padding:0; }
         #menuClose .menu-cross-icon { width:16px; height:16px; }
+        #menuClose:hover { background:#e5f4fe; border-color:#9ed2f0; color:#1680c3; }
         #menuTabs .active { background:#d5ecfc; border-color:#1680c3; color:#147bb7; }
         #menuTitle .menu-spacer { flex:1; min-width:22px; align-self:stretch; }
-        #menuTools { display:flex; flex-wrap:wrap; align-items:center; gap:5px; padding:6px 9px; border-bottom:1px solid #e2e8f0; }
-        #menuCanvas { flex:1; min-height:0; position:relative; overflow:hidden; background:#f1f4f7; touch-action:none; outline:none; }
+        #menuControls { position:absolute; right:12px; bottom:12px; display:flex; flex-direction:column; gap:7px; z-index:1; cursor:default; }
+        #menuControls[hidden] { display:none; }
+        #menuControls button { width:36px; height:36px; padding:0; display:grid; place-items:center; border:0; background:#fff; color:#334155; }
+        #menuControls button:hover { background:#e5f4fe; }
+        #menuControls svg { width:19px; height:19px; display:block; pointer-events:none; }
+        #menuFit, .menu-zoom-stack { border-radius:9px; box-shadow:0 2px 7px #23304430; overflow:hidden; }
+        #menuControls #menuMinus { border-top:1px solid #e2e8f0; }
+        .menu-empty-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:7px; margin-top:12px; }
+        .menu-empty-actions button { pointer-events:auto; }
+        #menuCanvas { flex:1; min-height:0; position:relative; overflow:hidden; background:#f7f9fb; touch-action:none; outline:none; border-radius:0 0 9px 9px; }
         #menuCanvas.has-image { cursor:grab; } #menuCanvas.panning { cursor:move; }
         #menuImage { position:absolute; left:50%; top:50%; max-width:none; max-height:none; pointer-events:none; user-select:none; transform-origin:center; }
         #menuEmpty { position:absolute; inset:0; display:grid; place-content:center; text-align:center; color:#64748b; padding:15px; pointer-events:none; }
@@ -1890,6 +1899,29 @@
         .menu-edge[data-edge=ne]{top:-4px;right:-4px;cursor:nesw-resize}.menu-edge[data-edge=sw]{bottom:-4px;left:-4px;cursor:nesw-resize}
         .menu-edge[data-edge=nw]{top:-4px;left:-4px;cursor:nwse-resize}.menu-edge[data-edge=se]{bottom:-4px;right:-4px;cursor:nwse-resize}
         @media(max-width:580px){#menuWindow{left:8px;top:95px;width:calc(100vw - 16px);height:65dvh;min-width:240px;} #menuTitle{padding:8px;} }
+        #menuTabs .menu-tab-name { touch-action:none; }
+        #menuTabs .menu-tab-wrap { transition:transform 100ms ease; }
+        #menuTabs .menu-tab-wrap.dragging { opacity:.82; position:relative; z-index:2; transition:none; }
+        #menuTabs .menu-tab-name { cursor:grab; }
+        #menuTabs .dragging .menu-tab-name { cursor:grabbing; }
+        #menuContext { position:fixed; z-index:16000; background:white; border:1px solid #cbd5e1; border-radius:8px; padding:4px; box-shadow:0 5px 18px #23304430; min-width:190px; }
+        #menuContext[hidden] { display:none; }
+        #menuContext button { display:block; width:100%; border:0; background:white; text-align:left; padding:9px 11px; border-radius:5px; color:#334155; }
+        #menuContext button:hover { background:#e5f4fe; }
+        #menuContext #menuRemoveImage { color:#ad3944; }
+
+        /* 等寬分頁：空間不足時均分，達最小寬度後隱藏捲軸。 */
+        #menuTitle .menu-spacer { flex:1 1 0; min-width:8px; }
+        #menuTabs { flex:0 1 auto; min-width:0; max-width:none; overflow-x:auto; overflow-y:hidden; scrollbar-width:none; }
+        #menuTabs::-webkit-scrollbar { display:none; }
+        /* 非溢位分頁拖曳及歸位時允許繪製至暫時延伸區，避免動畫被裁切。 */
+        #menuTabs.tab-motion-unclipped { overflow:visible; }
+        #menuTabs .menu-tab-wrap { width:var(--tab-width,120px); flex:0 0 var(--tab-width,120px); min-width:0; transition:transform 220ms ease; }
+        #menuTabs .menu-tab-wrap.dragging { opacity:1; transition:none; }
+        #menuTabs .menu-tab-name { flex:1 1 0; min-width:0; overflow:hidden; padding:4px 6px; text-align:left; }
+        #menuTabs .menu-tab-name .menu-label { display:block; overflow:hidden; white-space:nowrap; }
+        #menuTabs .menu-tab-name .menu-label.clipped { mask-image:linear-gradient(to right,#000 calc(100% - 12px),transparent); }
+        #menuTabs .menu-name-edit { flex:1 1 0; width:0; min-width:0; max-width:none; padding:3px 5px; }
     </style>
 </head>
 
@@ -2078,10 +2110,10 @@
                 <h3>重新貼上／編輯</h3>
                 <p>可修改原始接龍文字。按「確認」將<strong>重新解析整份文字，重建物件及個人金額資料</strong>，原有便當及飲料統計仍保留；按「取消」則返回原有清單，保留原有狀態。</p>
                 <h3>菜單圖片</h3>
-                <p>按上方「菜單圖片」開啟或收起浮動視窗，開啟時仍可操作原本的點餐頁面。複製圖片後可在視窗開啟時按 Ctrl＋V，或按「貼上圖片」、「選擇圖片」，也可將圖片拖放至圖片區域。支援多張圖片；上方「＋」可選擇圖片新增菜單。</p>
+                <p>按上方「菜單圖片」開啟或收起浮動視窗，開啟時仍可操作原本的點餐頁面。複製圖片後可在視窗開啟時按 Ctrl＋V，或按「貼上圖片」、「選擇圖片」，也可將圖片拖放至圖片區域。支援多張圖片；上方「＋」建立空白分頁。初始保留一個「新菜單」空白分頁。貼上、選擇及拖放圖片皆作用於目前分頁：空白時填入，已有圖片時直接取代。貼上與選擇圖片按鈕只在空白畫面顯示；在圖片區按右鍵或手機長按，可貼上、選擇或移除圖片，移除圖片不刪除分頁。</p>
                 <h3>菜單分頁與視窗操作</h3>
-                <p>單擊分頁切換圖片，雙擊分頁名稱可改名，按 Enter 或點擊其他地方確認，按 Esc 取消；名稱留空時保留原名稱。分頁右側的小 × 會直接刪除該菜單，不另行確認；刪除最後一頁時會建立空白分頁。視窗最右側的大 × 僅關閉視窗，不刪除圖片。</p>
-                <p>使用滑鼠滾輪、手機雙指張開／捏合，或圖片工具列的 ＋／− 放大、縮小圖片；手機放開其中一指後可接續單指拖曳。放大後按住圖片拖曳可查看不同區域。「符合視窗」可恢復完整圖片。拖曳視窗頂部空白處可移動視窗，拖曳四邊或四角可調整視窗大小。</p>
+                <p>單擊分頁切換圖片，雙擊分頁名稱可改名，按 Enter 或點擊其他地方確認，按 Esc 取消；名稱留空時保留原名稱。分頁右側的小 × 會直接刪除該菜單，不另行確認；刪除最後一頁時建立「新菜單」並重置編號。拖曳分頁名稱可調整順序；拖曳上方灰藍色分頁列的空白處可移動視窗；首次加入圖片時按遞增編號命名，已自訂名稱則保留，刪除或排序不改變其他名稱。視窗最右側的 − 用於最小化視窗，不刪除圖片；再次按上方「菜單圖片」可恢復視窗，保留分頁、位置、尺寸及圖片縮放狀態。</p>
+                <p>使用滑鼠滾輪、手機雙指張開／捏合，或圖片右下角的 ＋／− 放大、縮小圖片；手機放開其中一指後可接續單指拖曳。放大後按住圖片拖曳可查看不同區域。右下角四角框圖示「符合視窗」可恢復完整圖片。拖曳視窗頂部空白處可移動視窗，拖曳四邊或四角可調整視窗大小。</p>
                 <h3>本機自動儲存與清除資料</h3>
                 <p>訂單、接龍文字、收款及找零狀態和菜單圖片均自動儲存在目前瀏覽器。重新整理或重開頁面會嘗試還原資料，復原與重做紀錄不跨重整保留。清除瀏覽器網站資料、切換瀏覽器或使用不同來源網址可能無法取回原資料。</p>
                 <p>按上方「清除資料」並確認後，將清空全部訂單、收款紀錄、菜單圖片及復原／重做紀錄，<strong>無法復原</strong>。</p>
@@ -2112,10 +2144,12 @@
     <div aria-live="polite" class="notice-stack" id="notices">
     </div>
 <section id="menuWindow" hidden aria-label="菜單圖片浮動視窗">
-    <div id="menuTitle"><strong>菜單圖片</strong><div id="menuTabs" role="tablist"></div><button class="small-btn" id="menuAdd" title="新增圖片" aria-label="新增圖片"><svg class="menu-cross-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button><div class="menu-spacer"></div><button class="small-btn" id="menuClose" aria-label="關閉菜單"><svg class="menu-cross-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></div>
-    <div id="menuTools"><button class="small-btn" id="menuPaste">貼上圖片</button><button class="small-btn" id="menuUpload">選擇圖片</button><input id="menuFile" type="file" accept="image/*" multiple hidden><button class="small-btn" id="menuMinus">−</button><span id="menuZoom" class="muted">100%</span><button class="small-btn" id="menuPlus">＋</button><button class="small-btn" id="menuFit">符合視窗</button></div>
-    <div id="menuCanvas" tabindex="0"><img id="menuImage" alt="菜單" draggable="false" hidden><div id="menuEmpty">複製菜單後按 Ctrl + V<br>或選擇圖片、拖放圖片至此處</div></div>
+    <div id="menuTitle"><div id="menuTabs" role="tablist"></div><button class="small-btn" id="menuAdd" title="新增空白分頁" aria-label="新增空白分頁"><svg class="menu-cross-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2 L10 10 M10 2 L2 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button><div class="menu-spacer"></div><button class="small-btn" id="menuClose" title="最小化" aria-label="最小化菜單圖片視窗"><svg class="menu-cross-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 6 H10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button></div>
+    <input id="menuFile" type="file" accept="image/*" hidden>
+    <div id="menuCanvas" tabindex="0"><img id="menuImage" alt="菜單" draggable="false" hidden><div id="menuEmpty"><strong id="menuEmptyTitle">尚未加入菜單圖片</strong><div>按 Ctrl + V 貼上圖片<br>或拖放圖片至此處</div><div class="menu-empty-actions"><button class="btn" id="menuPaste">貼上圖片</button><button class="btn" id="menuUpload">選擇圖片</button></div></div>
+    <div id="menuControls" hidden><button id="menuFit" title="符合視窗" aria-label="符合視窗"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9 V4 H9 M15 4 H20 V9 M20 15 V20 H15 M9 20 H4 V15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><div class="menu-zoom-stack"><button id="menuPlus" title="放大" aria-label="放大"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12 H19 M12 5 V19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button><button id="menuMinus" title="縮小" aria-label="縮小"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12 H19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div>
     <div class="menu-edge" data-edge="n"></div><div class="menu-edge" data-edge="s"></div><div class="menu-edge" data-edge="e"></div><div class="menu-edge" data-edge="w"></div><div class="menu-edge" data-edge="ne"></div><div class="menu-edge" data-edge="nw"></div><div class="menu-edge" data-edge="se"></div><div class="menu-edge" data-edge="sw"></div></section>
+    <div id="menuContext" hidden role="menu"><button id="menuContextPaste" role="menuitem">貼上並取代圖片　Ctrl+V</button><button id="menuContextUpload" role="menuitem">選擇圖片檔案</button><button id="menuRemoveImage" role="menuitem">移除圖片</button></div>
     <script>
         (() => {
             'use strict';
@@ -3720,7 +3754,7 @@
             document.addEventListener('visibilitychange', () => { if (document.hidden) saveLocal(); });
 
             const win = $('#menuWindow'), canvas = $('#menuCanvas'), image = $('#menuImage');
-            let menuNameEdit = null;
+            let menuNameEdit = null, menuSerial=0, menuLoaded=false, menuContextTarget=null, uploadTarget=null;
             let menus = [], activeMenu = null, zoom = 1, panX = 0, panY = 0, imageURL = null, gesture = null, generation = 0;
             const dbReady = new Promise((resolve,reject) => {
                 try { const req = indexedDB.open('order-tool-menus-v1',1);
@@ -3733,16 +3767,33 @@
                 return new Promise((resolve,reject) => { const tx=db.transaction('menus',mode), req=action(tx.objectStore('menus')); tx.oncomplete=()=>resolve(req.result); tx.onabort=tx.onerror=()=>reject(tx.error || req.error); });
             }
             function menuError(){ notify('菜單本機儲存失敗，請檢查瀏覽器儲存權限或容量','error'); }
+            const tabList=$('#menuTabs');
+            let tabDragActive=false, tabMotionTimer=0, tabMotionFrame=0;
+            function setTabLabel(button,name){const label=document.createElement('span');label.className='menu-label';label.textContent=name;button.replaceChildren(label);button.title=name+'（雙擊改名）';}
+            function layoutTabs(){
+                if(tabDragActive||win.hidden)return;
+                const title=$('#menuTitle'), style=getComputedStyle(title), gap=parseFloat(style.columnGap)||5;
+                const available=Math.max(0,title.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)-$('#menuAdd').offsetWidth-$('#menuClose').offsetWidth-8-gap*3);
+                const n=tabList.children.length, g=4;
+                const width=Math.max(60,Math.min(120,Math.floor((available-g*Math.max(0,n-1))/Math.max(1,n))));
+                tabList.style.setProperty('--tab-width',width+'px');
+                tabList.style.width=Math.min(available,n*width+Math.max(0,n-1)*g)+'px';
+                for(const label of tabList.querySelectorAll('.menu-label'))label.classList.toggle('clipped',label.scrollWidth>label.clientWidth);
+            }
+            function revealActiveTab(){const el=[...tabList.children].find(x=>x.dataset.id===activeMenu);if(!el)return;const a=el.getBoundingClientRect(),b=tabList.getBoundingClientRect();if(a.left<b.left)tabList.scrollLeft+=a.left-b.left;else if(a.right>b.right)tabList.scrollLeft+=a.right-b.right;}
+            new ResizeObserver(()=>{layoutTabs();if(!tabDragActive)revealActiveTab();}).observe($('#menuTitle'));
+            tabList.addEventListener('wheel',e=>{if(tabList.scrollWidth<=tabList.clientWidth)return;e.preventDefault();tabList.scrollLeft+=e.deltaX||e.deltaY;},{passive:false});
             function redrawMenu(){
                 if(menuNameEdit)menuNameEdit.finish(false);
                 const list=$('#menuTabs'); list.replaceChildren();
                 for(const m of menus){
                     const wrap=document.createElement('div'); wrap.dataset.id=m.id; wrap.className='menu-tab-wrap'+(m.id===activeMenu?' active':'');
-                    const b=document.createElement('button'); b.className='small-btn menu-tab-name'; b.textContent=m.name; b.setAttribute('role','tab'); b.setAttribute('aria-selected',String(m.id===activeMenu)); b.title='雙擊改名'; b.onclick=()=>{if(activeMenu!==m.id)selectMenu(m.id);}; b.ondblclick=()=>editMenuName(m.id,b);
+                    const b=document.createElement('button'); b.className='small-btn menu-tab-name'; setTabLabel(b,m.name); b.setAttribute('role','tab'); b.setAttribute('aria-selected',String(m.id===activeMenu)); b.title=m.name+'（雙擊改名）'; b.onclick=()=>{if(activeMenu!==m.id)selectMenu(m.id);}; b.ondblclick=()=>editMenuName(m.id,b);
                     const x=document.createElement('button'); x.type='button'; x.className='menu-tab-close'; x.innerHTML=$('#menuAdd').innerHTML; x.title='刪除菜單'; x.setAttribute('aria-label','刪除 '+m.name); x.onclick=e=>{e.stopPropagation();deleteMenu(m.id);};
-                    wrap.append(b,x);list.append(wrap);
+                    wrap.append(b,x);list.append(wrap); bindTabDrag(b,wrap,m.id);
                 }
-                $('#menuBtn').textContent='菜單圖片'+(menus.length?' ('+menus.length+')':'');
+                layoutTabs();
+                $('#menuBtn').textContent='菜單圖片';
                 for(const id of ['menuMinus','menuPlus','menuFit']) $('#'+id).disabled=!menus.find(m=>m.id===activeMenu)?.blob;
             }
             function drawImage(){
@@ -3753,18 +3804,18 @@
                 const maxX=Math.max(0,(w-canvas.clientWidth)/2),maxY=Math.max(0,(h-canvas.clientHeight)/2);
                 panX=Math.max(-maxX,Math.min(maxX,panX)); panY=Math.max(-maxY,Math.min(maxY,panY));
                 image.style.width=w+'px'; image.style.height=h+'px'; image.style.transform=`translate(calc(-50% + ${panX}px),calc(-50% + ${panY}px))`;
-                $('#menuZoom').textContent=Math.round(zoom*100)+'%';
+
             }
             function selectMenu(id){
                 const m=menus.find(m=>m.id===id); activeMenu=m?.id||null; zoom=1;panX=panY=0;
                 if(imageURL) URL.revokeObjectURL(imageURL); imageURL=null; image.removeAttribute('src');
-                image.hidden=!m?.blob; $('#menuEmpty').hidden=!!m?.blob; canvas.classList.toggle('has-image',!!m?.blob);
-                if(m?.blob){imageURL=URL.createObjectURL(m.blob);image.src=imageURL;} else $('#menuZoom').textContent='100%'; if($('#menuTabs').children.length===menus.length && [...$('#menuTabs').children].every((el,i)=>el.dataset.id===menus[i].id)){ [...$('#menuTabs').children].forEach((el,i)=>{el.classList.toggle('active',menus[i].id===activeMenu);el.querySelector('[role=tab]')?.setAttribute('aria-selected',String(menus[i].id===activeMenu));}); }else redrawMenu(); for(const id of ['menuMinus','menuPlus','menuFit']) $('#'+id).disabled=!m?.blob;
+                image.hidden=!m?.blob; $('#menuEmpty').hidden=!!m?.blob; canvas.classList.toggle('has-image',!!m?.blob); $('#menuControls').hidden=!m?.blob; $('#menuEmptyTitle').textContent=m?'此分頁尚未加入圖片':'尚未加入菜單圖片';
+                if(m?.blob){imageURL=URL.createObjectURL(m.blob);image.src=imageURL;} if($('#menuTabs').children.length===menus.length && [...$('#menuTabs').children].every((el,i)=>el.dataset.id===menus[i].id)){ [...$('#menuTabs').children].forEach((el,i)=>{el.classList.toggle('active',menus[i].id===activeMenu);el.querySelector('[role=tab]')?.setAttribute('aria-selected',String(menus[i].id===activeMenu));}); }else redrawMenu(); layoutTabs(); revealActiveTab(); for(const id of ['menuMinus','menuPlus','menuFit']) $('#'+id).disabled=!m?.blob;
             }
             image.onload=drawImage; new ResizeObserver(drawImage).observe(canvas);
-            function openMenu(){win.hidden=false; clampWindow(); drawImage(); canvas.focus({preventScroll:true});}
+            function openMenu(){win.hidden=false; clampWindow(); layoutTabs(); revealActiveTab(); drawImage(); canvas.focus({preventScroll:true});}
             $('#menuBtn').onclick=()=>{if(win.hidden)openMenu();else closeMenu();}; $('#menuClose').onclick=closeMenu;
-            function closeMenu(){menuTouches.clear();canvas.classList.remove('panning');if(menuNameEdit)menuNameEdit.finish(false);win.hidden=true;}
+            function closeMenu(){hideMenuContext();menuTouches.clear();canvas.classList.remove('panning');if(menuNameEdit)menuNameEdit.finish(false);win.hidden=true;}
             function clampWindow(){const r=win.getBoundingClientRect(); if(!r.width)return; win.style.width=Math.min(r.width,innerWidth-8)+'px';win.style.height=Math.min(r.height,innerHeight-8)+'px';win.style.left=Math.max(4,Math.min(r.left,innerWidth-win.offsetWidth-4))+'px';win.style.top=Math.max(4,Math.min(r.top,innerHeight-win.offsetHeight-4))+'px';}
             window.addEventListener('resize',()=>{if(!win.hidden)clampWindow();});
             function changeZoom(next,x=canvas.clientWidth/2,y=canvas.clientHeight/2){if(!menus.find(m=>m.id===activeMenu)?.blob)return; const old=zoom;zoom=Math.max(1,Math.min(12,next)); const dx=x-canvas.clientWidth/2,dy=y-canvas.clientHeight/2;panX=dx-(dx-panX)*zoom/old;panY=dy-(dy-panY)*zoom/old;drawImage();}
@@ -3776,7 +3827,7 @@
             const menuTouches=new Map();
             function touchFrame(){const a=[...menuTouches.values()];if(a.length<2)return a[0]?{x:a[0].x,y:a[0].y,d:0}:null;return {x:(a[0].x+a[1].x)/2,y:(a[0].y+a[1].y)/2,d:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y)};}
             canvas.addEventListener('pointerdown',e=>{
-                if(!menus.find(m=>m.id===activeMenu)?.blob)return;
+                if(e.target.closest('button,#menuControls')||!menus.find(m=>m.id===activeMenu)?.blob)return;
                 if(e.pointerType!=='touch'){if(!menuTouches.size)beginGesture(e,'pan');return;}
                 if(gesture||menuTouches.size>=2)return;
                 e.preventDefault();menuTouches.set(e.pointerId,{x:e.clientX,y:e.clientY});canvas.setPointerCapture(e.pointerId);canvas.classList.add('panning');
@@ -3801,26 +3852,135 @@
                 Object.assign(win.style,{left:l+'px',top:t+'px',width:r-l+'px',height:b-t+'px'});
             });
             for(const ev of ['pointerup','pointercancel','lostpointercapture'])win.addEventListener(ev,e=>{if(gesture?.id===e.pointerId){gesture=null;canvas.classList.remove('panning');}});
-            async function addMenus(files){const gen=generation;for(const blob of files){if(!blob.type.startsWith('image/')||blob.type==='image/svg+xml')continue; const empty=menus.find(m=>m.id===activeMenu&&!m.blob); const m=empty?{...empty,blob}:{id:Date.now()+'-'+Math.random().toString(36).slice(2),name:'菜單 '+(menus.length+1),blob,created:Date.now()};try{await menuDB('readwrite',s=>s.put(m));if(gen!==generation)return;if(empty)menus[menus.indexOf(empty)]=m;else menus.push(m);selectMenu(m.id);}catch(_){menuError();}}}
-            const upload=()=>$('#menuFile').click();$('#menuUpload').onclick=upload;$('#menuAdd').onclick=upload;
-            $('#menuFile').onchange=e=>{addMenus([...e.target.files]);e.target.value='';};
-            $('#menuPaste').onclick=async()=>{try{const items=await navigator.clipboard.read();const blobs=[];for(const item of items){const t=item.types.find(t=>t.startsWith('image/'));if(t)blobs.push(await item.getType(t));}if(blobs.length)await addMenus(blobs);else notify('剪貼簿沒有圖片');}catch(_){canvas.focus();notify('請直接按 Ctrl + V，或選擇圖片檔案');}};
-            document.addEventListener('paste',e=>{if(win.hidden)return;const files=[...e.clipboardData.items].filter(i=>i.kind==='file'&&i.type.startsWith('image/')).map(i=>i.getAsFile()).filter(Boolean);if(files.length){e.preventDefault();addMenus(files);}});
+            let menuAddQueue=Promise.resolve();
+            const blankMenu=()=>({id:Date.now()+'-'+Math.random().toString(36).slice(2),name:'新菜單',blob:null,created:Date.now(),numbered:false,customName:false});
+            function saveMenus(){return menuDB('readwrite',store=>{store.clear();for(const m of menus)store.put(m);return store.put({id:'__menu_meta__',serial:menuSerial,order:menus.map(m=>m.id),active:activeMenu});});}
+            function queueMenu(action){const gen=generation;menuAddQueue=menuAddQueue.then(async()=>{if(!menuLoaded||gen!==generation)return;await action();}).catch(menuError);return menuAddQueue;}
+            function addMenus(files,id=activeMenu){const blob=files.find(b=>b&&b.type.startsWith('image/')&&b.type!=='image/svg+xml');if(!blob)return;return queueMenu(async()=>{const m=menus.find(m=>m.id===id);if(!m)return;if(!m.numbered){menuSerial++;if(!m.customName)m.name='菜單 '+menuSerial;m.numbered=true;}m.blob=blob;redrawMenu();if(activeMenu===id)selectMenu(id);await saveMenus();});}
+            $('#menuAdd').onclick=()=>queueMenu(async()=>{const m=blankMenu();menus.push(m);selectMenu(m.id);await saveMenus();});
+            function upload(id=activeMenu){uploadTarget=id;$('#menuFile').click();} $('#menuUpload').onclick=()=>upload();
+            $('#menuFile').onchange=e=>{addMenus([...e.target.files],uploadTarget);e.target.value='';};
+            async function pasteMenu(id=activeMenu){try{const items=await navigator.clipboard.read();const blobs=[];for(const item of items){const t=item.types.find(t=>t.startsWith('image/'));if(t)blobs.push(await item.getType(t));}if(blobs.length)await addMenus(blobs,id);else notify('剪貼簿沒有圖片');}catch(_){canvas.focus();notify('請直接按 Ctrl + V，或選擇圖片檔案');}}
+            $('#menuPaste').onclick=()=>pasteMenu();
+            document.addEventListener('paste',e=>{if(win.hidden||e.target.closest?.('input,textarea,[contenteditable=true]'))return;const files=[...e.clipboardData.items].filter(i=>i.kind==='file'&&i.type.startsWith('image/')).map(i=>i.getAsFile()).filter(Boolean);if(files.length){e.preventDefault();addMenus(files);}});
             canvas.addEventListener('dragover',e=>e.preventDefault());canvas.addEventListener('drop',e=>{e.preventDefault();addMenus([...e.dataTransfer.files]);});
+            const context=$('#menuContext');
+            function hideMenuContext(){context.hidden=true;}
+            function showMenuContext(x,y){if(!menus.find(m=>m.id===activeMenu)?.blob)return;menuContextTarget=activeMenu;context.hidden=false;context.style.left=Math.max(4,Math.min(x,innerWidth-context.offsetWidth-4))+'px';context.style.top=Math.max(4,Math.min(y,innerHeight-context.offsetHeight-4))+'px';}
+            canvas.addEventListener('contextmenu',e=>{if(e.target.closest('button'))return;e.preventDefault();showMenuContext(e.clientX,e.clientY);});
+            document.addEventListener('pointerdown',e=>{if(!context.contains(e.target))hideMenuContext();},true);
+            document.addEventListener('keydown',e=>{if(e.key==='Escape')hideMenuContext();});
+            $('#menuContextPaste').onclick=()=>{const id=menuContextTarget;hideMenuContext();pasteMenu(id);};
+            $('#menuContextUpload').onclick=()=>{const id=menuContextTarget;hideMenuContext();upload(id);};
+            $('#menuRemoveImage').onclick=()=>{const id=menuContextTarget;hideMenuContext();queueMenu(async()=>{const m=menus.find(m=>m.id===id);if(!m)return;m.blob=null;if(activeMenu===id)selectMenu(id);await saveMenus();});};
+            let longPress=null;
+            function cancelLongPress(){if(longPress){clearTimeout(longPress.timer);longPress=null;}}
+            canvas.addEventListener('pointerdown',e=>{if(e.pointerType!=='touch'||e.target.closest('button')||!menus.find(m=>m.id===activeMenu)?.blob)return;if(menuTouches.size!==1){cancelLongPress();return;}const x=e.clientX,y=e.clientY;longPress={x,y,id:e.pointerId,timer:setTimeout(()=>{longPress=null;menuTouches.clear();canvas.classList.remove('panning');showMenuContext(x,y);},550)};});
+            canvas.addEventListener('pointermove',e=>{if(longPress&&Math.hypot(e.clientX-longPress.x,e.clientY-longPress.y)>8)cancelLongPress();});
+            for(const ev of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(ev,cancelLongPress);
+            function bindTabDrag(button,wrap,id){
+                let drag=null,suppress=false;
+                const list=tabList;
+                button.addEventListener('pointerdown',e=>{
+                    if(e.button!==0||drag)return;
+                    const items=[...list.children],from=items.indexOf(wrap);
+                    clearTimeout(tabMotionTimer);cancelAnimationFrame(tabMotionFrame);
+                    list.classList.remove('tab-motion-unclipped');
+                    $('#menuAdd').style.removeProperty('transition');
+                    items.forEach(el=>{el.style.removeProperty('transition');el.style.removeProperty('transform');});
+                    drag={id:e.pointerId,x:e.clientX,scroll:list.scrollLeft,started:false,items,from,to:from,step:wrap.getBoundingClientRect().width+4,lastX:e.clientX,frame:0,baseWidth:list.clientWidth,contentWidth:items.length*(wrap.getBoundingClientRect().width+4)-4};
+                    button.setPointerCapture(e.pointerId);window.addEventListener('blur',cancel);
+                });
+                // Keep the plus button beside the outermost tab, reserving the fixed minimum spacer.
+                function dragCapacity(){
+                    const title=$('#menuTitle'), style=getComputedStyle(title), gap=parseFloat(style.columnGap)||5;
+                    const spacer=$('#menuTitle .menu-spacer');
+                    return Math.max(0,title.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)-$('#menuAdd').offsetWidth-$('#menuClose').offsetWidth-parseFloat(getComputedStyle(spacer).minWidth)-gap*3);
+                }
+                function paint(){
+                    if(!drag?.started)return;
+                    const d=drag,capacity=dragCapacity();
+                    const naturalScroll=Math.max(0,d.contentWidth-d.baseWidth);
+                    if(list.scrollLeft>naturalScroll)list.scrollLeft=naturalScroll;
+                    const raw=d.lastX-d.x+list.scrollLeft-d.scroll;
+                    const extra=Math.max(0,capacity-d.contentWidth);
+                    const dx=Math.max(-d.from*d.step,Math.min((d.items.length-1-d.from)*d.step+extra,raw));
+                    d.to=Math.max(0,Math.min(d.items.length-1,d.from+Math.floor(dx/d.step+0.5)));
+                    const extension=Math.max(0,dx-(d.items.length-1-d.from)*d.step);
+                    list.style.width=Math.min(capacity,d.baseWidth+extension)+'px';
+                    wrap.style.transform=`translateX(${dx}px)`;
+                    d.items.forEach((el,i)=>{if(el!==wrap)el.style.transform=`translateX(${d.from<d.to&&i>d.from&&i<=d.to?-d.step:d.to<d.from&&i>=d.to&&i<d.from?d.step:0}px)`;});
+                }
+                function tick(){
+                    if(!drag?.started)return;
+                    const r=list.getBoundingClientRect(), maxScroll=Math.max(0,drag.contentWidth-drag.baseWidth);
+                    if(maxScroll>0){
+                        if(drag.lastX>r.right-18)list.scrollLeft=Math.min(maxScroll,list.scrollLeft+8);
+                        else if(drag.lastX<r.left+18)list.scrollLeft=Math.max(0,list.scrollLeft-8);
+                    }
+                    paint();drag.frame=requestAnimationFrame(tick);
+                }
+                function move(e){
+                    if(!drag||drag.id!==e.pointerId)return;
+                    drag.lastX=e.clientX;
+                    if(!drag.started&&Math.abs(e.clientX-drag.x)<7)return;
+                    if(!drag.started){drag.started=true;tabDragActive=true;
+                        if(drag.contentWidth<=drag.baseWidth+1)list.classList.add('tab-motion-unclipped');
+                        wrap.classList.add('dragging');drag.frame=requestAnimationFrame(tick);}
+                    e.preventDefault();paint();
+                }
+                function finish(e,commit){
+                    if(!drag||(e&&drag.id!==e.pointerId))return;
+                    const d=drag;drag=null;cancelAnimationFrame(d.frame);window.removeEventListener('blur',cancel);
+                    if(button.hasPointerCapture(d.id))button.releasePointerCapture(d.id);
+                    if(!d.started)return;
+                    suppress=true;setTimeout(()=>suppress=false,350);
+                    const beforeRects=new Map(d.items.map(el=>[el,el.getBoundingClientRect().left]));
+                    const add=$('#menuAdd'),addBefore=add.getBoundingClientRect().left;
+                    d.items.forEach(el=>{el.style.transition='none';el.style.removeProperty('transform');});wrap.classList.remove('dragging');
+                    if(commit&&wrap.isConnected&&d.from!==d.to){const ordered=d.items.slice();ordered.splice(d.from,1);ordered.splice(d.to,0,wrap);list.append(...ordered);const order=ordered.map(el=>el.dataset.id);menus.sort((a,b)=>order.indexOf(a.id)-order.indexOf(b.id));queueMenu(saveMenus);}
+                    tabDragActive=false;
+                    // Return the temporary overhang to the ordinary tab strip width.
+                    layoutTabs();revealActiveTab();
+                    // FLIP: animate the remaining offset without changing tab widths or hit thresholds.
+                    const animated=[...d.items.filter(el=>el.isConnected),add];
+                    for(const el of animated){
+                        el.style.transition='none';
+                        const previous=el===add?addBefore:beforeRects.get(el);
+                        el.style.transform=`translateX(${previous-el.getBoundingClientRect().left}px)`;
+                    }
+                    void list.offsetWidth;
+                    tabMotionFrame=requestAnimationFrame(()=>{
+                        for(const el of animated){el.style.transition='transform 220ms ease';el.style.removeProperty('transform');}
+                        tabMotionTimer=setTimeout(()=>{
+                            if(!tabDragActive){
+                                for(const el of animated)el.style.removeProperty('transition');
+                                list.classList.remove('tab-motion-unclipped');
+                                layoutTabs();revealActiveTab();
+                            }
+                        },240);
+                    });
+                }
+                function cancel(){finish(null,false);}
+                button.addEventListener('pointermove',move);button.addEventListener('pointerup',e=>finish(e,true));
+                for(const ev of ['pointercancel','lostpointercapture'])button.addEventListener(ev,e=>finish(e,false));
+                button.addEventListener('click',e=>{if(suppress){e.preventDefault();e.stopImmediatePropagation();}},true);
+                button.addEventListener('dblclick',e=>{if(suppress){e.preventDefault();e.stopImmediatePropagation();}},true);
+            }
             function editMenuName(id,button){
                 if(menuNameEdit) menuNameEdit.finish(false);
                 const m=menus.find(item=>item.id===id); if(!m||!button.isConnected)return;
                 const input=document.createElement('input'); input.type='text'; input.className='menu-name-edit'; input.value=m.name; input.setAttribute('aria-label','菜單名稱');
                 let composing=false, done=false;
-                const resize=()=>{const measure=document.createElement('canvas').getContext('2d');measure.font=getComputedStyle(input).font;input.style.width=Math.max(64,Math.min(220,measure.measureText(input.value||' ').width+24))+'px';};
+                const resize=()=>{};
                 const finish=(cancel)=>{
                     if(done)return;done=true;menuNameEdit=null;
                     const name=input.value.trim(); const current=menus.find(item=>item.id===id);
                     if(!cancel&&name&&current&&name!==current.name){
-                        const old=current.name;current.name=name;
-                        menuDB('readwrite',store=>store.put({...current})).catch(()=>{if(menus.includes(current)&&current.name===name){current.name=old;redrawMenu();}menuError();});
+                        const old=current.name;current.name=name;current.customName=true;
+                        queueMenu(saveMenus);
                     }
-                    if(button.isConnected||input.isConnected){button.textContent=current?.name||m.name;input.replaceWith(button);button.parentElement?.querySelector('.menu-tab-close')?.setAttribute('aria-label','刪除 '+button.textContent);}
+                    if(button.isConnected||input.isConnected){setTabLabel(button,current?.name||m.name);input.replaceWith(button);button.parentElement?.querySelector('.menu-tab-close')?.setAttribute('aria-label','刪除 '+button.textContent);layoutTabs();}
                 };
                 menuNameEdit={finish};button.replaceWith(input);resize();input.focus();input.select();
                 input.addEventListener('input',resize);
@@ -3833,21 +3993,9 @@
             // 部分拖曳區會阻止預設焦點切換，故在捕獲階段先確認名稱。
             document.addEventListener('pointerdown',e=>{if(menuNameEdit&&!e.target.closest('.menu-name-edit'))menuNameEdit.finish(false);},true);
 
-            let deletingMenu=false;
-            async function deleteMenu(id){
-                if(deletingMenu)return;
-                const index=menus.findIndex(m=>m.id===id), m=menus[index]; if(!m)return;
-
-                deletingMenu=true;const gen=generation;
-                try{
-                    await menuDB('readwrite',s=>s.delete(id));if(gen!==generation)return;
-                    menus=menus.filter(m=>m.id!==id);
-                    if(!menus.length){const empty={id:Date.now()+'-'+Math.random().toString(36).slice(2),name:'菜單 1',blob:null,created:Date.now()};await menuDB('readwrite',s=>s.put(empty));if(gen!==generation)return;menus.push(empty);}
-                    if(activeMenu===id)selectMenu(menus[Math.min(index,menus.length-1)].id);else redrawMenu();
-                }catch(_){menuError();}finally{deletingMenu=false;}
-            }
-            const loadGeneration=generation;menuDB('readonly',s=>s.getAll()).then(items=>{if(loadGeneration!==generation)return;menus=items.sort((a,b)=>a.created-b.created);selectMenu(menus[0]?.id);}).catch(menuError);
-            $('#clearDataBtn').onclick=async()=>{if(!confirm('確定清除全部訂單、收款紀錄及菜單圖片？此操作無法復原。'))return;generation++;try{await menuDB('readwrite',s=>s.clear());}catch(_){menuError();return;} document.activeElement?.blur();state=fresh();undo=[];redo=[];seq=0;menus=[];selectMenu(null);win.hidden=true;renderAll();$('#rawText').value='';for(const id of ['quickDept','quickName','quickItems','addOrdersText','pasteBackupText']){const el=$('#'+id);if(el)el.value='';}saveLocal();notify('已清除全部資料');};
+            function deleteMenu(id){return queueMenu(async()=>{const index=menus.findIndex(m=>m.id===id);if(index<0)return;menus.splice(index,1);if(!menus.length){menuSerial=0;menus.push(blankMenu());}if(activeMenu===id)selectMenu(menus[Math.min(index,menus.length-1)].id);else redrawMenu();await saveMenus();});}
+            const loadGeneration=generation;menuDB('readonly',s=>s.getAll()).then(async items=>{if(loadGeneration!==generation)return;const meta=items.find(m=>m.id==='__menu_meta__');menus=items.filter(m=>m.id!=='__menu_meta__').sort((a,b)=>a.created-b.created);if(meta?.order){const rank=new Map(meta.order.map((id,i)=>[id,i]));menus.sort((a,b)=>(rank.get(a.id)??999999)-(rank.get(b.id)??999999));}menuSerial=Math.max(meta?.serial||0,0,...menus.map(m=>Number(/^菜單 (\d+)$/.exec(m.name)?.[1])||0));for(const m of menus){if(m.numbered===undefined)m.numbered=!!m.blob;if(m.customName===undefined)m.customName=!/^菜單 \d+$/.test(m.name)&&m.name!=='新菜單';if(!m.blob&&!m.customName&&!m.numbered)m.name='新菜單';}if(!menus.length)menus.push(blankMenu());menuLoaded=true;selectMenu(menus.find(m=>m.id===meta?.active)?.id||menus[0].id);await saveMenus();}).catch(menuError);
+            $('#clearDataBtn').onclick=async()=>{if(!confirm('確定清除全部訂單、收款紀錄及菜單圖片？此操作無法復原。'))return;generation++;hideMenuContext();cancelLongPress();await menuAddQueue;try{await menuDB('readwrite',s=>s.clear());}catch(_){menuError();return;} document.activeElement?.blur();state=fresh();undo=[];redo=[];seq=0;menus=[blankMenu()];menuSerial=0;menuLoaded=true;selectMenu(menus[0].id);await saveMenus().catch(menuError);win.hidden=true;renderAll();$('#rawText').value='';for(const id of ['quickDept','quickName','quickItems','addOrdersText','pasteBackupText']){const el=$('#'+id);if(el)el.value='';}saveLocal();notify('已清除全部資料');};
         })();
     </script>
 </body>
