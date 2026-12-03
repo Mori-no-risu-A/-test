@@ -1851,6 +1851,10 @@
         .received-arrow:disabled { cursor:not-allowed; }
         #receivedOptions { min-width:0; }
         #receivedOptions button { text-align:right; padding:7px 12px; }
+        .order-row .field.invalid-price {
+            border-color: #e1a658;
+            background: #fff9ec;
+        }
     </style>
 </head>
 
@@ -2026,7 +2030,7 @@
                 <h3>手機版操作</h3>
                 <p>先於「文字內容」選取物件，再切換至「訂單統計」，點擊藍色提示的欄位或新增區即可填入。選取物件時，數量增減按鈕暫停作用，以避免誤觸。</p>
                 <h3>便當／飲料統計</h3>
-                <p>品項、價格及數量可手動修改，數量可透過 ▲／▼ 增減。小計預設自動計算，也可手動修改，右鍵點擊小計可恢復自動計算。價格空白視為 0。拖曳品項前方的編號可調整順序。電話依便當及飲料分別儲存。</p>
+                <p>品項、價格及數量可手動修改，數量可透過 ▲／▼ 增減。小計預設自動計算，也可手動修改，右鍵點擊小計可恢復自動計算。價格可輸入數字或兩數相乘（例如 7*6、6.5×8），保留算式顯示；空白或無效價格暫以 0 計算，無效格式會以淡黃色提示。拖曳品項前方的編號可調整順序。電話依便當及飲料分別儲存。</p>
                 <h3>個人金額</h3>
                 <p>依科別分組，預設取冒號後品項內容的最後一個純數字區塊作為應收金額，請自行確認金額是否正確。「合計應收(文字內容)」為個人應收金額加總（含手動修正），不受便當及飲料統計影響。</p>
                 <p>點擊「未收」確認收款；若實收空白，會自動填入應收金額。確認收款後將鎖定應收及實收欄位，實收不足時不可確認收款。完成找零後點擊「待找零」切換為「已找零」，合計實收將扣除已返還的找零金額。</p>
@@ -2189,8 +2193,13 @@
                 }
                 return { people, tokens };
             }
+            // 乘號後的數字是顆數或算式的一部分，不是獨立價格。
+            function hasMultiplierSuffix(text) {
+                return /[*＊×]\s*\d+(?:\.\d+)?(?:\s*(?:\([^()]*\)|（[^（）]*）))*$/u.test(text.trim());
+            }
             function splitMenu(s) {
-                const normalized = s.replace(/\*(\d+(?:\.\d+)?)\*/g, '$1');
+                const normalized = s.replace(/\*(\d+(?:\.\d+)?)\*/g, '$1')
+                    .replace(/([^\s+＋=＝,，;；/|｜／*＊×])\s*([*＊×])\s*(?=\d)/gu, '$1$2');
                 const chunks = [];
                 let buf = '', depth = 0;
                 for (const ch of normalized) {
@@ -2218,6 +2227,10 @@
                 // their contents together, including suffix notes such as (+辣).
                 const result = [];
                 for (const part of chunks) {
+                    if (hasMultiplierSuffix(part)) {
+                        result.push(part);
+                        continue;
+                    }
                     const match = part.match(/^(.*?)(\d+(?:\.\d+)?)(\s*(?:(?:\([^()]*\))|(?:（[^（）]*）))*)$/u);
                     if (match && match[1].trim()) {
                         const name = (match[1] + (match[3] || '')).trim();
@@ -2480,8 +2493,17 @@
                 const n = Number(v);
                 return Number.isFinite(n) ? n.toLocaleString('zh-TW', { maximumFractionDigits: 2 }) : '0';
             }
+            // 價格保留原始輸入；計算時才解析單一數字或兩數相乘。
+            function parsePrice(value) {
+                const text = String(value ?? '').trim();
+                if (!text) return 0;
+                const match = text.match(/^(\d+(?:\.\d+)?)\s*[*×＊]\s*(\d+(?:\.\d+)?)$/);
+                const result = match ? Number(match[1]) * Number(match[2]) :
+                    /^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.test(text) ? Number(text) : NaN;
+                return Number.isFinite(result) ? result : NaN;
+            }
             function rowTotal(r) {
-                return r.manual !== null && r.manual !== undefined ? Number(r.manual) || 0 : (Number(r.price) || 0) * (Number(r.qty) || 0);
+                return r.manual !== null && r.manual !== undefined ? Number(r.manual) || 0 : (parsePrice(r.price) || 0) * (Number(r.qty) || 0);
             }
             function catTotal(c) {
                 return state.categories[c].rows.reduce((s, r) => s + rowTotal(r), 0);
@@ -2501,6 +2523,12 @@
                 $('#categoryQty').textContent = money(qty);
                 $('#categoryTotal').textContent = '$' + money(cat);
                 updateGrandTotal();
+                $$('[data-field="price"]').forEach(input => {
+                    const invalid = !Number.isFinite(parsePrice(input.value));
+                    input.classList.toggle('invalid-price', invalid);
+                    input.setAttribute('aria-invalid', String(invalid));
+                    input.title = invalid ? '請輸入數字或兩數相乘，例如 7*6；無效價格暫以 0 計算' : '可輸入數字或乘法，例如 7*6';
+                });
                 $$('[data-subtotal]').forEach(input => {
                     const r = state.categories[state.active].rows.find(r => r.id === input.dataset.subtotal);
                     if (r && document.activeElement !== input) {
@@ -2551,7 +2579,7 @@
                     const div = document.createElement('div');
                     div.className = 'columns order-row';
                     div.dataset.row = r.id;
-                    div.innerHTML = `<span class="idx" title="按住並拖曳以調整品項順序" aria-label="拖曳第${i + 1}項排序">${i + 1}.</span><textarea class="field field-name" data-drop="name" data-field="name" data-id="${r.id}" rows="1" autocomplete="off" aria-label="第${i + 1}項品項">${esc(r.name)}</textarea><input class="field" type="number" autocomplete="off" step="any" data-drop="price" data-field="price" data-id="${r.id}" value="${esc(r.price)}" aria-label="第${i + 1}項價格"><div class="number-wrap" data-drop="qty" data-row-id="${r.id}"><input class="field" type="number" autocomplete="off" step="1" min="0" data-drop="qty" data-field="qty" data-id="${r.id}" value="${r.qty}" aria-label="第${i + 1}項數量"><button class="spin up" data-spin="1" data-id="${r.id}" title="加一">▲</button><button class="spin down" data-spin="-1" data-id="${r.id}" title="減一">▼</button></div><input class="field" type="number" autocomplete="off" step="any" data-field="subtotal" data-subtotal="${r.id}" value="${rowTotal(r)}" title="可手動輸入，右鍵恢復自動" aria-label="第${i + 1}項小計"><button class="delete-btn" data-remove="${r.id}" title="刪除此項">⊗</button>`;
+                    div.innerHTML = `<span class="idx" title="按住並拖曳以調整品項順序" aria-label="拖曳第${i + 1}項排序">${i + 1}.</span><textarea class="field field-name" data-drop="name" data-field="name" data-id="${r.id}" rows="1" autocomplete="off" aria-label="第${i + 1}項品項">${esc(r.name)}</textarea><input class="field" type="text" autocomplete="off" data-drop="price" data-field="price" data-id="${r.id}" value="${esc(r.price)}" aria-label="第${i + 1}項價格"><div class="number-wrap" data-drop="qty" data-row-id="${r.id}"><input class="field" type="number" autocomplete="off" step="1" min="0" data-drop="qty" data-field="qty" data-id="${r.id}" value="${r.qty}" aria-label="第${i + 1}項數量"><button class="spin up" data-spin="1" data-id="${r.id}" title="加一">▲</button><button class="spin down" data-spin="-1" data-id="${r.id}" title="減一">▼</button></div><input class="field" type="number" autocomplete="off" step="any" data-field="subtotal" data-subtotal="${r.id}" value="${rowTotal(r)}" title="可手動輸入，右鍵恢復自動" aria-label="第${i + 1}項小計"><button class="delete-btn" data-remove="${r.id}" title="刪除此項">⊗</button>`;
                     body.append(div);
                 });
                 applyNameWidth();
@@ -3157,6 +3185,8 @@
             }
             function splitPrice(raw) {
                 const s = raw.trim();
+                if (hasMultiplierSuffix(s))
+                    return { name: s, price: null };
                 if (pureNumber(s))
                     return { name: '', price: s };
                 const m = s.match(/^(.*?)(\d+(?:\.\d+)?)(\s*(?:\([^()]*\)|（[^（）]*）))*$/u);
