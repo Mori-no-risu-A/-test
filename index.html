@@ -1788,8 +1788,8 @@
 
         .quick-plus {
             flex: none;
-            border: 1px solid #1680c3;
-            color: #1680c3;
+            border: 1px solid #d3dde7;
+            color: #9eafbf;
             background: white;
             border-radius: 50%;
             width: 26px;
@@ -1801,6 +1801,17 @@
             display: grid;
             place-items: center;
         }
+
+        .quick-plus {
+            transition: background .15s, color .15s, border-color .15s;
+        }
+        .quick-plus:hover, .quick-plus:focus-visible {
+            background: #e8f5ff;
+            color: #1689cc;
+            border-color: #7fbce2;
+        }
+        .quick-plus:focus-visible { outline: none; border-color: #1680c3; }
+        .temporary-order-label { color: #946319; font-size: 12px; font-weight: 650; margin-right: 8px; }
 
         .quick-plus svg {
             display: block;
@@ -2026,7 +2037,7 @@
                         <div id="peopleList"></div>
                         <div id="quickAddArea">
                             <form class="quick-add" id="quickAddForm">
-                                <button class="quick-plus" type="submit" title="確認加單" aria-label="確認加單"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8H15 M8 1V15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" shape-rendering="crispEdges"/></svg></button>
+                                <button class="quick-plus" type="submit" title="單獨加單（臨時加單，不占接龍編號）" aria-label="單獨加單"><svg viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M1 8H15 M8 1V15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="butt" shape-rendering="crispEdges"/></svg></button>
                                 <div class="dept-box"><input class="field" id="quickDept" placeholder="科別" aria-label="科別" autocomplete="off"><button type="button" class="dept-arrow" id="deptArrow" aria-label="選擇科別" aria-expanded="false"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 3.5 H11 L6 9 Z" fill="currentColor"/></svg></button><div class="dept-options" id="deptOptions" hidden></div></div>
                                 <div class="dept-box name-box" id="nameBox"><input class="field" id="quickName" placeholder="姓名" aria-label="姓名" autocomplete="off"><button type="button" class="dept-arrow" id="nameArrow" aria-label="選擇姓名" aria-expanded="false" hidden><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1 3.5 H11 L6 9 Z" fill="currentColor"/></svg></button><div class="dept-options" id="nameOptions" hidden></div></div>
                                 <input class="field quick-items" id="quickItems" placeholder="品項及金額" aria-label="品項及金額" required>
@@ -2131,7 +2142,7 @@
                 <h3>個人金額</h3>
                 <p>預設以冒號後最後一個純數字區塊作為應收金額，請確認是否正確。個人應收與便當、飲料統計分開計算。確認收款時，實收若留空則自動填入應收金額；總實收會扣除已返還的找零。</p>
                 <h3>加單與重新編輯</h3>
-                <p>「批次加單」及下方圓形加號可新增訂單並保留原有資料。輸入姓名可搜尋名單，未指定科名時選取姓名會自動帶入科名。重新編輯接龍文字並確認，會重建物件及個人金額，但保留便當、飲料統計。</p>
+                <p>「批次加單」保留原始接龍編號；下方圓形加號新增的訂單標示為「臨時加單」，不占用編號。兩者皆保留原有資料。輸入姓名可搜尋名單，未指定科名時選取姓名會自動帶入科名。重新編輯接龍文字並確認，會重建物件及個人金額，但保留便當、飲料統計。</p>
                 <h3>菜單圖片</h3>
                 <p>右鍵點擊圖片（手機長按）可取代或移除圖片，雙擊分頁名稱可改名。手機點擊分頁數字可切換分頁總覽，點擊縮圖開啟分頁，左右滑動關閉分頁。拖曳標題列可移動視窗，拖曳邊緣可調整大小，雙擊工具列「菜單圖片」可將視窗移回中央。</p>
                 <h3>自動儲存與備份</h3>
@@ -2290,6 +2301,11 @@
                 $('#notices').prepend(el);
                 setTimeout(dismiss, 1500);
             }
+            // 臨時加單標記不是科別，也不占用接龍編號。
+            const temporaryPrefix = /^(?:[（(]臨時加單[）)]\s*|臨時加單\s+)/u;
+            function stripOrderPrefix(header) {
+                return header.replace(temporaryPrefix, '').replace(/^\s*\d{1,4}(?:[.．、]\s*)?/, '').trim();
+            }
             function parseText(src) {
                 const text = src.replace(/\r\n?/g, '\n').trim();
                 if (!text)
@@ -2299,7 +2315,7 @@
                 const lines = text.split('\n').map(line => line.trim()).filter(Boolean);
                 const people = [], tokens = [];
                 for (const line of lines) {
-                    const pre = line.match(/^(\d{1,4})([.．、]\s*|(?=[（(\p{Script=Han}])|\s+(?=[（(\p{Script=Han}]))/u);
+                    const pre = line.match(temporaryPrefix) || line.match(/^(\d{1,4})([.．、]\s*|(?=[（(\p{Script=Han}])|\s+(?=[（(\p{Script=Han}]))/u);
                     const prefix = pre ? pre[0] : '';
                     const rest = line.slice(prefix.length).trim();
                     let header = '', menu = '';
@@ -2386,7 +2402,7 @@
             // 從原始每筆接龍建立個人金額，與右側品項訂單分開保存。
             function buildPersonalRows(people) {
                 return people.map(p => {
-                    const header = p.header.replace(/^\s*\d{1,4}(?:[.．、]\s*)?/, '').trim();
+                    const header = stripOrderPrefix(p.header);
                     const deptMatch = header.match(/^[（(]([^（）()]+)[）)]/);
                     const department = deptMatch ? deptMatch[1].trim() : '未分類';
                     const name = header
@@ -2404,7 +2420,7 @@
             // 空白姓名使用跨科別的唯一編號；原始接龍文字保持不變。
             function hasMissingName(person) {
                 if (!person || person.issue) return false;
-                return !person.header.replace(/^\s*\d{1,4}(?:[.．、]\s*)?/, '').trim()
+                return !stripOrderPrefix(person.header)
                     .replace(/^[（(][^（）()]+[）)]\s*/, '')
                     .replace(/[：:]\s*$/, '').trim();
             }
@@ -2604,6 +2620,13 @@
                     if (hasMissingName(p)) {
                         const row = state.personal.find(r => r.id === p.id);
                         if (row) heading.textContent = heading.textContent.replace(/[:：]\s*$/, '') + row.name + '：';
+                    }
+                    if (!p.issue && temporaryPrefix.test(p.header)) {
+                        const marker = document.createElement('span');
+                        marker.className = 'temporary-order-label';
+                        marker.textContent = '臨時加單';
+                        heading.textContent = heading.textContent.replace(temporaryPrefix, '');
+                        heading.prepend(marker);
                     }
                     div.append(heading);
                     if (p.issue) {
@@ -2908,8 +2931,7 @@
                 e.preventDefault();
                 const d=$('#quickDept').value.trim(), name=$('#quickName').value.trim(), items=$('#quickItems').value.trim();
                 if (!items || /[()（）:：\r\n]/.test(d) || /[:：\r\n]/.test(name)) { notify('請填寫品項，並確認科別及姓名格式', 'error'); return; }
-                const n = Math.max(state.people.length, ...state.people.map(p=>Number(p.header.match(/^\s*(\d+)/)?.[1])||0)) + 1;
-                if (appendOrders(`${n}.${d ? `(${d})` : ""}${name}:${items}`)) { $('#quickName').value=''; $('#quickItems').value=''; closeDept(); closeNames(); }
+                if (appendOrders(`臨時加單 ${d ? `(${d})` : ""}${name}:${items}`)) { $('#quickName').value=''; $('#quickItems').value=''; closeDept(); closeNames(); }
             };
             $('#parseBtn').onclick = () => {
                 const raw = $('#rawText').value;
