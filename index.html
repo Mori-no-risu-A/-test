@@ -1901,6 +1901,9 @@
         #menuControls #menuMinus { border-top:1px solid #e2e8f0; }
         .menu-empty-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:7px; margin-top:12px; }
         .menu-empty-actions button { pointer-events:auto; }
+        .person-edit { margin-left:4px; padding:1px 7px; font-size:12px; vertical-align:middle; visibility:hidden; }
+        .person:hover .person-edit, .person:focus-within .person-edit { visibility:visible; }
+        @media (hover:none) { .person-edit { visibility:visible; } }
         #menuCanvas { flex:1; min-height:0; position:relative; overflow:hidden; background:#f7f9fb; touch-action:none; outline:none; border-radius:0 0 9px 9px; }
         #menuCanvas.has-image { cursor:grab; } #menuCanvas.panning { cursor:move; }
         #menuImage { position:absolute; left:50%; top:50%; max-width:none; max-height:none; pointer-events:none; user-select:none; transform-origin:center; }
@@ -2648,6 +2651,9 @@
                         ts.append(btn);
                     }
                     div.append(ts);
+                    const edit = document.createElement('button'); edit.type = 'button'; edit.className = 'small-btn person-edit'; edit.dataset.fixPerson = p.id;
+                    edit.textContent = '編輯'; edit.title = '只編輯這一筆接龍'; edit.onclick = () => openFix(p.id);
+                    div.append(edit);
                     list.append(div);
                 }
                 updateSourceStats();
@@ -2783,7 +2789,10 @@
             }
             let fixingId = null;
             function openFix(id) {
-                const p=state.people.find(p=>p.id===id); if(!p?.issue) return;
+                const p=state.people.find(p=>p.id===id); if(!p) return;
+                $('#fixTitle').textContent=p.issue?'修正接龍文字':'編輯這一筆接龍';
+                $('#fixOverlay p').textContent=p.issue?'請修正接龍文字的格式，確認科別、姓名及品項的分界。':'只會更新這一筆；其他人的接龍與右側已加入的訂單都不會改變。';
+                $('#fixConfirm').textContent=p.issue?'確認修正':'確認修改';
                 fixingId=id; $('#fixText').value=p.sourceLine; $('#fixOverlay').hidden=false; $('#fixText').focus();
             }
             function closeFix(){ fixingId=null; $('#fixOverlay').hidden=true; }
@@ -2792,6 +2801,7 @@
             document.addEventListener('keydown',e=>{if(e.key==='Escape') closeFix();});
             $('#fixConfirm').onclick=()=>{
                 const idx=state.people.findIndex(p=>p.id===fixingId); if(idx<0) return closeFix();
+                if($('#fixText').value.trim()===state.people[idx].sourceLine && !state.people[idx].issue) return closeFix();
                 const result=parseText($('#fixText').value);
                 if(result.error || result.people.length!==1 || result.people[0].issue || !result.people[0].raw){notify(result.people?.[0]?.issue || '請輸入一筆含冒號及品項的接龍文字','error');return;}
                 const lines=state.raw.split(/\r?\n/); const positions=lines.map((l,i)=>l.trim()?i:-1).filter(i=>i>=0);
@@ -2799,8 +2809,10 @@
                 const before=snapshot(), id=fixingId, p=result.people[0]; p.id=id;
                 lines[positions[idx]]=p.sourceLine; state.raw=lines.join('\n'); state.people[idx]=p;
                 const start=state.tokens.reduce((m,t)=>Math.max(m,Number(t.order)||0),-1)+1;
+                // 沒有改到的品項維持「已處理」狀態，只有新增或改過的品項需要重新處理。
+                const kept=state.tokens.filter(t=>t.pid===id&&t.status==='disabled').map(t=>t.text);
                 state.tokens=state.tokens.filter(t=>t.pid!==id);
-                result.tokens.forEach((t,i)=>{t.pid=id;t.id=id+'t'+i;t.order=start+i;}); state.tokens.push(...result.tokens);
+                result.tokens.forEach((t,i)=>{t.pid=id;t.id=id+'t'+i;t.order=start+i;const k=kept.indexOf(t.text);if(k>=0){kept.splice(k,1);t.status='disabled';}}); state.tokens.push(...result.tokens);
                 const row=buildPersonalRows([p])[0], ri=state.personal.findIndex(r=>r.id===id);
                 if(ri>=0) state.personal[ri]={...state.personal[ri],department:row.department,name:row.name,amount:row.amount}; else state.personal.push(row);
                 pushHistory(before);closeFix();renderAll();
@@ -3977,7 +3989,8 @@
                 const fit=Math.min(canvas.clientWidth/image.naturalWidth,canvas.clientHeight/image.naturalHeight);
                 if(!fit) return;
                 const w=image.naturalWidth*fit*zoom,h=image.naturalHeight*fit*zoom;
-                const maxX=Math.max(0,(w-canvas.clientWidth)/2),maxY=Math.max(0,(h-canvas.clientHeight)/2);
+                const margin=Math.min(130,Math.min(canvas.clientWidth,canvas.clientHeight)*.3);/* 四個方向都允許圖片邊緣越過視窗邊緣，讓右下角能拉離控制按鈕 */
+                const maxX=Math.max(0,(w-canvas.clientWidth)/2)+margin,maxY=Math.max(0,(h-canvas.clientHeight)/2)+margin;
                 panX=Math.max(-maxX,Math.min(maxX,panX)); panY=Math.max(-maxY,Math.min(maxY,panY));
                 image.style.width=w+'px'; image.style.height=h+'px'; image.style.transform=`translate(calc(-50% + ${panX}px),calc(-50% + ${panY}px))`;
 
