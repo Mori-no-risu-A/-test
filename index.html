@@ -1902,7 +1902,7 @@
         .menu-empty-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:7px; margin-top:12px; }
         .menu-empty-actions button { pointer-events:auto; }
         .person-edit { margin-left:4px; padding:3px 9px; font-size:12px; vertical-align:middle; opacity:.55; }
-        .person:hover .person-edit, .person:focus-within .person-edit, .person-edit:hover { opacity:1; }
+        .person-edit:hover, .person-edit:focus-visible { opacity:1; }
         @media (hover:none), (pointer:coarse) { .person-edit { opacity:1; } }
         #menuCanvas { flex:1; min-height:0; position:relative; overflow:hidden; background:#f7f9fb; touch-action:none; outline:none; border-radius:0 0 9px 9px; }
         #menuCanvas.has-image { cursor:grab; } #menuCanvas.panning { cursor:move; }
