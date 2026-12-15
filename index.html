@@ -543,6 +543,7 @@
 
         .order-row>.field:not(.field-name), .order-row>.number-wrap, .order-row>.delete-btn {
             align-self: center;
+            justify-self: center;
         }
 
         .idx {
@@ -653,12 +654,18 @@
             border: 0;
             background: transparent;
             color: #db5260;
-            font-size: 24px;
-            line-height: 1;
+            display: grid;
+            place-items: center;
             padding: 0;
-            width: 31px;
-            height: 35px;
+            width: 30px;
+            height: 30px;
             border-radius: 7px;
+        }
+        .delete-btn svg {
+            width: 22px;
+            height: 22px;
+            display: block;
+            pointer-events: none;
         }
 
         .delete-btn:hover {
@@ -994,10 +1001,13 @@
         }
 
         .delete-btn {
-            width: 27px;
-            height: 30px;
-            font-size: 21px;
-        }
+                width: 25px;
+                height: 25px;
+            }
+            .delete-btn svg {
+                width: 19px;
+                height: 19px;
+            }
 
         .add-drop {
             min-height: 33px;
@@ -1901,6 +1911,12 @@
         #menuControls #menuMinus { border-top:1px solid #e2e8f0; }
         .menu-empty-actions { display:flex; flex-wrap:wrap; justify-content:center; gap:7px; margin-top:12px; }
         .menu-empty-actions button { pointer-events:auto; }
+        .clear-cell { display:flex; align-items:center; justify-content:center; }
+        .clear-rows { display:grid; place-items:center; width:26px; height:26px; margin:-4px 0; padding:0; border:0; border-radius:7px; background:transparent; color:#db5260; opacity:.7; }
+        .clear-rows svg { width:17px; height:17px; display:block; pointer-events:none; }
+        .clear-rows:hover:not(:disabled), .clear-rows:focus-visible { opacity:1; background:#fff0f1; }
+        .clear-rows:disabled { opacity:.3; cursor:default; }
+        @media (hover:none), (pointer:coarse) { .clear-rows:not(:disabled) { opacity:1; } }
         .person-edit { margin-left:4px; padding:3px 9px; font-size:12px; vertical-align:middle; opacity:.55; }
         .person-edit:hover, .person-edit:focus-visible { opacity:1; }
         @media (hover:none), (pointer:coarse) { .person-edit { opacity:1; } }
@@ -2084,8 +2100,7 @@
                                 <span class="col-head">
                                     小計
                                 </span>
-                                <span>
-                                </span>
+                                <span class="col-head clear-cell"><button type="button" class="clear-rows" id="clearRows" title="清空所有訂單" aria-label="清空所有訂單" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M10 7V4h4v3M6 7l1 13h10l1-13M10 11v5M14 11v5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button></span>
                             </div>
                             <div id="orderRows">
                             </div>
@@ -2686,7 +2701,16 @@
                 $('#grandTotalLabel').textContent = state.active === 'personal' ? '總應收（文字內容）' : '便當 ＋ 飲料';
                 $('#grandTotal').textContent = '$' + money(total);
             }
+            function updateClearButton() {
+                const btn = $('#clearRows'), cat = state.categories[state.active];
+                if (!btn) return;
+                const label = '清空所有' + ({ meal: '便當', drink: '飲料' }[state.active] || '') + '訂單';
+                btn.title = label;
+                btn.setAttribute('aria-label', label);
+                btn.disabled = !cat || !cat.rows.some(r => String(r.name ?? '').trim() || String(r.price ?? '').trim() || Number(r.qty) > 0 || r.manual != null);
+            }
             function refreshTotals() {
+                updateClearButton();
                 const cat = catTotal(state.active);
                 const qty = state.categories[state.active].rows.reduce((sum, r) => sum + (Number(r.qty) || 0), 0);
                 $('#categoryQty').textContent = money(qty);
@@ -2748,7 +2772,7 @@
                     const div = document.createElement('div');
                     div.className = 'columns order-row';
                     div.dataset.row = r.id;
-                    div.innerHTML = `<span class="idx" title="按住並拖曳以調整品項順序" aria-label="拖曳第${i + 1}項排序">${i + 1}.</span><textarea class="field field-name" data-drop="name" data-field="name" data-id="${r.id}" rows="1" autocomplete="off" aria-label="第${i + 1}項品項">${esc(r.name)}</textarea><input class="field" type="text" autocomplete="off" data-drop="price" data-field="price" data-id="${r.id}" value="${esc(r.price)}" aria-label="第${i + 1}項價格"><div class="number-wrap" data-drop="qty" data-row-id="${r.id}"><input class="field" type="number" autocomplete="off" step="1" min="0" data-drop="qty" data-field="qty" data-id="${r.id}" value="${r.qty}" aria-label="第${i + 1}項數量"><button class="spin up" data-spin="1" data-id="${r.id}" title="加一">▲</button><button class="spin down" data-spin="-1" data-id="${r.id}" title="減一">▼</button></div><input class="field" type="number" autocomplete="off" step="any" data-field="subtotal" data-subtotal="${r.id}" value="${rowTotal(r)}" title="可手動輸入，右鍵恢復自動" aria-label="第${i + 1}項小計"><button class="delete-btn" data-remove="${r.id}" title="刪除此項">⊗</button>`;
+                    div.innerHTML = `<span class="idx" title="按住並拖曳以調整品項順序" aria-label="拖曳第${i + 1}項排序">${i + 1}.</span><textarea class="field field-name" data-drop="name" data-field="name" data-id="${r.id}" rows="1" autocomplete="off" aria-label="第${i + 1}項品項">${esc(r.name)}</textarea><input class="field" type="text" autocomplete="off" data-drop="price" data-field="price" data-id="${r.id}" value="${esc(r.price)}" aria-label="第${i + 1}項價格"><div class="number-wrap" data-drop="qty" data-row-id="${r.id}"><input class="field" type="number" autocomplete="off" step="1" min="0" data-drop="qty" data-field="qty" data-id="${r.id}" value="${r.qty}" aria-label="第${i + 1}項數量"><button class="spin up" data-spin="1" data-id="${r.id}" title="加一">▲</button><button class="spin down" data-spin="-1" data-id="${r.id}" title="減一">▼</button></div><input class="field" type="number" autocomplete="off" step="any" data-field="subtotal" data-subtotal="${r.id}" value="${rowTotal(r)}" title="可手動輸入，右鍵恢復自動" aria-label="第${i + 1}項小計"><button class="delete-btn" data-remove="${r.id}" title="刪除此項"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8.6 8.6l6.8 6.8M15.4 8.6l-6.8 6.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>`;
                     body.append(div);
                 });
                 applyNameWidth();
@@ -3010,6 +3034,15 @@
             }
             $('#addRow').onclick = () => {
                 addRow();
+            };
+            $('#clearRows').onclick = () => {
+                const cat = state.categories[state.active];
+                if (!cat || $('#clearRows').disabled) return;
+                const before = snapshot();
+                cat.rows = [newRow(), newRow(), newRow()];
+                pushHistory(before);
+                renderRows();
+                notify('已清空這個分頁，可用復原還原');
             };
             $('#orderRows').addEventListener('click', e => {
                 const remove = e.target.closest('[data-remove]');
