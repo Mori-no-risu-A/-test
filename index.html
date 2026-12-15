@@ -1001,13 +1001,13 @@
         }
 
         .delete-btn {
-                width: 25px;
-                height: 25px;
-            }
-            .delete-btn svg {
-                width: 19px;
-                height: 19px;
-            }
+            width: 26px;
+            height: 26px;
+        }
+        .delete-btn svg {
+            width: 20px;
+            height: 20px;
+        }
 
         .add-drop {
             min-height: 33px;
@@ -1202,6 +1202,14 @@
         }
 
         @media (width <= 1080px)  {
+            .delete-btn {
+                width: 25px;
+                height: 25px;
+            }
+            .delete-btn svg {
+                width: 19px;
+                height: 19px;
+            }
             .columns {
                 grid-template-columns: 24px minmax(118px, var(--name-width, 220px)) 58px 60px 68px 27px;
                 gap: 5px;
@@ -1913,7 +1921,8 @@
         .menu-empty-actions button { pointer-events:auto; }
         .clear-cell { display:flex; align-items:center; justify-content:center; }
         .clear-rows { display:grid; place-items:center; width:26px; height:26px; margin:-4px 0; padding:0; border:0; border-radius:7px; background:transparent; color:#db5260; opacity:.7; }
-        .clear-rows svg { width:17px; height:17px; display:block; pointer-events:none; }
+        .clear-rows svg { width:18px; height:18px; display:block; pointer-events:none; }
+        @media (width <= 1080px) { .clear-rows { width:25px; height:25px; } .clear-rows svg { width:17px; height:17px; } }
         .clear-rows:hover:not(:disabled), .clear-rows:focus-visible { opacity:1; background:#fff0f1; }
         .clear-rows:disabled { opacity:.3; cursor:default; }
         @media (hover:none), (pointer:coarse) { .clear-rows:not(:disabled) { opacity:1; } }
@@ -2007,6 +2016,8 @@
             <button class="btn" id="importBtn">
                 從剪貼簿貼上
             </button>
+            <button class="btn" id="importFileBtn" type="button">從檔案匯入</button>
+            <input type="file" id="importFileInput" hidden>
             <button class="btn" id="clearDataBtn" type="button">清除資料</button>
         </div>
     </header>
@@ -2164,7 +2175,7 @@
                 <h3>菜單圖片</h3>
                 <p>右鍵點擊圖片（手機長按）可取代或移除圖片，雙擊分頁名稱可改名。手機點擊分頁數字可切換分頁總覽，點擊縮圖開啟分頁，左右滑動關閉分頁。拖曳標題列可移動視窗，拖曳邊緣可調整大小，雙擊工具列「菜單圖片」可將視窗移回中央。</p>
                 <h3>自動儲存與備份</h3>
-                <p>資料自動儲存在目前瀏覽器，重新整理後仍會保留。清除瀏覽器網站資料可能造成資料遺失。「複製到剪貼簿」可備份或跨裝置傳送訂單，再以「從剪貼簿貼上」還原；<strong>不包含菜單圖片及本機設定</strong>。</p>
+                <p>資料自動儲存在目前瀏覽器，重新整理後仍會保留。清除瀏覽器網站資料可能造成資料遺失。「複製到剪貼簿」可備份或跨裝置傳送訂單，再以「從剪貼簿貼上」或「從檔案匯入」還原（訊息軟體把過長的文字自動轉成檔案時，可直接選取該檔案）；<strong>不包含菜單圖片及本機設定</strong>。</p>
                 <p>「清除資料」會清空訂單、菜單圖片及本機設定，<strong>無法復原</strong>。</p>
             </div>
         </section>
@@ -3844,6 +3855,25 @@
                 if (restoreBackup($('#pasteBackupText').value)) closePasteDialog();
             };
             $('#pasteCancel').onclick = closePasteDialog;
+            // 從檔案匯入：訊息軟體會把過長的文字轉成 .txt 檔，內容仍是同一份備份 JSON。
+            $('#importFileBtn').onclick = () => $('#importFileInput').click();
+            $('#importFileInput').onchange = async e => {
+                const input = e.target, file = input.files?.[0];
+                input.value = ''; // 允許再次選取同一個檔案
+                if (!file) return;
+                if (file.size > 20 * 1024 * 1024) {
+                    notify('檔案過大，無法匯入', 'error');
+                    return;
+                }
+                let text;
+                try {
+                    text = await file.text();
+                } catch (_) {
+                    notify('無法讀取檔案', 'error');
+                    return;
+                }
+                restoreBackup(text);
+            };
             $('#pasteOverlay').addEventListener('click', e => {
                 if (e.target === $('#pasteOverlay')) closePasteDialog();
             });
